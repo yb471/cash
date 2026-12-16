@@ -911,7 +911,7 @@ button.txd-row:active { background: var(--chip); }
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "220"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var APP_VERSION = "221"; // совпадает с номером кэша в sw.js — видно в меню «…»
   var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
@@ -2611,9 +2611,29 @@ button.txd-row:active { background: var(--chip); }
   // «Обновить» — выгрузка операций из банка сейчас (как ночная, но по его просьбе): сервер берет только проведенные банком
   // ↻ (его слово 13.11.2026): выгрузить банк, затем связать неразобранные; выгрузка сама будит Claude, когда прошла — если нет
   // (была меньше 2 минут назад, банк занят или не ответил), связывание запускается отдельно: по уже загруженным операциям
+  // Запрос выгрузки оборвался на телефоне (приложение ушло в фон, мигнула связь), а сервер доводит ее до конца сам
+  // (16.12.2026: выгрузка шла 39 с и прошла, на экране осталась «ошибка выгрузки»; его «Да» 16.12.2026): ошибку сразу не
+  // писать — перечитывать список и сверять время выгрузки с тем, что было до нажатия; стало новее — выгрузка прошла.
+  // Ответ: список с сервера или null, если за BK_LOST_TRIES попыток (около минуты) время выгрузки не изменилось.
+  // bank — банк на момент нажатия: счет могли сменить, пока шла сверка
+  var BK_LOST_TRIES = 13, BK_LOST_MS = 5000;
+  function bkSyncLost(prev, bank) {
+    return new Promise(function (done) {
+      var n = 0;
+      (function go() {
+        n++;
+        var again = function () { if (n < BK_LOST_TRIES) setTimeout(go, BK_LOST_MS); else done(null); };
+        api("bank_list", { bank: bank, from: BK_FROM }).then(function (j) {
+          if (j && j.synced_at && String(j.synced_at) > String(prev)) done(j); else again();
+        }, again);
+      })();
+    });
+  }
+  function bkSyncCanCheck(e) { return !!(e && e.code === "network" && navigator.onLine !== false && bk.data && bk.data.synced_at); } // обрыв, а не отказ сервера; есть с чем сверять
   bel.refresh.addEventListener("click", function () {
     var a = bk.data && bk.data.ai;
     if (bk.syncing || bk.aiStarting || (a && a.state === "running") || !token()) return;
+    var prev = bk.data && bk.data.synced_at, bank = prefs.bank;
     bk.syncing = true; bk.syncRes = null; bkAiRender();
     api("bank_sync", { bank: prefs.bank, from: BK_FROM }, 130000).then(function (j) {
       bk.syncing = false; bk.syncRes = j.sync || null; bkApply(j);
@@ -2622,7 +2642,16 @@ button.txd-row:active { background: var(--chip); }
       else if (x.errors && x.errors.length) bkStatus("Выгрузка: " + x.errors.join("; "), "warn");
       else if (x.skipped === "busy") bkStatus("Банк сейчас занят ночной выгрузкой — связываю по уже загруженным", "warn");
       if (!(j.ai && j.ai.state === "running") && j.ai_ready !== false) bkAiStart();
-    }).catch(function (e) { bk.syncing = false; bk.syncRes = { error: explain(e) }; bkAiRender(); bkStatus(explain(e), "err"); });
+    }).catch(function (e) {
+      var fail = function () { bk.syncing = false; bk.syncRes = { error: explain(e) }; bkAiRender(); bkStatus(explain(e), "err"); };
+      if (!bkSyncCanCheck(e)) { fail(); return; }
+      bkSyncLost(prev, bank).then(function (j) { // «выгружаю…» остается, пока идет сверка
+        if (!j) { fail(); return; }
+        if (prefs.bank !== bank) { bk.syncing = false; bkAiRender(); return; } // счет сменили — его данные уже на экране
+        bk.syncing = false; bk.syncRes = null; bkApply(j); bkStatus("", "");
+        if (!(j.ai && j.ai.state === "running") && j.ai_ready !== false) bkAiStart();
+      });
+    });
   });
   function bankOpen() { bkRender(); if (!bk.loaded) bkLoad(); else if (bk.queue.length) bkSend(); }
 
@@ -3043,13 +3072,17 @@ button.txd-row:active { background: var(--chip); }
     var btn = $("asRefresh"), st = db.st, sec = db.sec;
     if (as.syncing || !token()) return;
     as.syncing = true; btn.classList.add("run"); btn.disabled = true; st.className = "status"; st.textContent = "";
-    var msg = "", cls = "status";
+    var msg = "", cls = "status", prev = bk.data && bk.data.synced_at, bank = prefs.bank;
     (sec === "plan" ? Promise.resolve() : api("bank_sync", {}, 130000).then(function (j) { // у Plan банк ни при чем — только перечитать
       var x = j.sync || {};
       if (x.error) { msg = "Банк не ответил — " + x.error; cls = "status err"; }
       else if (x.errors && x.errors.length) { msg = "Выгрузка: " + x.errors.join("; "); cls = "status warn"; }
       else if (x.skipped === "busy") { msg = "Банк сейчас занят ночной выгрузкой — показаны прежние данные"; cls = "status warn"; }
-    }, function (e) { msg = explain(e); cls = "status err"; })).then(function () { return dbLoad(); }).then(function (ok) {
+    }, function (e) { // запрос оборвался — сверить, прошла ли выгрузка на сервере (bkSyncLost), и только потом писать ошибку
+      var fail = function () { msg = explain(e); cls = "status err"; };
+      if (!bkSyncCanCheck(e)) { fail(); return; }
+      return bkSyncLost(prev, bank).then(function (j) { if (!j) fail(); else if (prefs.bank === bank) bkApply(j); });
+    })).then(function () { return dbLoad(); }).then(function (ok) {
       as.syncing = false; btn.classList.remove("run"); btn.disabled = false;
       if (ok || msg) { st.className = msg ? cls : "status"; st.textContent = msg; }
     });
