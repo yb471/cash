@@ -72,7 +72,7 @@ body.tab-other .gear { visibility: hidden; }
 body.tab-assets .app > :not(.top):not(#assetsPage) { display: none !important; }
 body.tab-assets #assetsPage { display: flex; }
 body.tab-assets .gear { visibility: hidden; }
-/* Crypto (его слова 25.12.2026): раздел из «More»; версия 222 — экран подключения Revolut X по принятому макету (шапка раздела своя) */
+/* Crypto (его слова 25.12.2026): раздел из «More»; 222 — экран подключения Revolut X, 224 — результат, разрезы, позиция и сделки по принятому макету (шапка раздела своя) */
 #cryptoPage { display: none; flex-direction: column; gap: 12px; --tile: #F2F4F6; }
 @media (prefers-color-scheme: dark) { #cryptoPage { --tile: #1D2329; } }
 body.tab-crypto .app > :not(#cryptoPage) { display: none !important; }
@@ -84,21 +84,54 @@ body.tab-crypto #cryptoPage { display: flex; }
 .cr-icon.spin svg { animation: ptrspin .8s linear infinite; }
 .cr-filters { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 .cr-pill { height: 40px; padding: 0 10px 0 12px; border: 0; border-radius: 20px; background: var(--surface); color: var(--fg); font-size: calc(14.5 * var(--u)); font-weight: 600;
-  display: flex; align-items: center; justify-content: space-between; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,.05); white-space: nowrap; overflow: hidden; cursor: default; }
+  display: flex; align-items: center; justify-content: space-between; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,.05); white-space: nowrap; overflow: hidden; }
 .cr-pill span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .cr-pill svg { flex: none; width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.cr-pill.dim { opacity: .45; }
 .cr-card { background: var(--surface); border-radius: 18px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
 .cr-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: calc(12.5 * var(--u)); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .cr-h b { font-weight: 700; text-transform: none; letter-spacing: 0; font-size: calc(13 * var(--u)); white-space: nowrap; }
 .cr-rows { margin-top: 6px; }
-.cr-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.cr-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; grid-template-areas: "ava n a" "ava m m"; column-gap: 12px; row-gap: 1px; align-items: start; padding: 11px 0; border-bottom: 1px solid var(--line); }
 .cr-row:last-child { border-bottom: 0; padding-bottom: 0; }
-.cr-ava { width: 38px; height: 38px; border-radius: 19px; display: grid; place-items: center; font-size: calc(12 * var(--u)); font-weight: 700; letter-spacing: .02em; background: var(--chip); color: var(--fg); overflow: hidden; }
+.cr-ava { grid-area: ava; width: 38px; height: 38px; border-radius: 19px; display: grid; place-items: center; font-size: calc(12 * var(--u)); font-weight: 700; letter-spacing: .02em; background: var(--chip); color: var(--fg); overflow: hidden; }
 .cr-ava.s { font-size: calc(10 * var(--u)); letter-spacing: 0; }
-.cr-n { font-weight: 500; font-size: calc(15.5 * var(--u)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cr-a { text-align: right; font-weight: 600; font-size: calc(15.5 * var(--u)); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cr-n { grid-area: n; font-weight: 500; font-size: calc(15.5 * var(--u)); overflow-wrap: anywhere; }
+.cr-a { grid-area: a; text-align: right; font-weight: 600; font-size: calc(15.5 * var(--u)); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cr-none { padding: 14px 0 2px; color: var(--muted); font-size: calc(14 * var(--u)); }
+#crMsgText { padding: 2px 0; }
+.cr-m { grid-area: m; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: calc(13 * var(--u)); color: var(--muted); font-variant-numeric: tabular-nums; }
+.cr-m span:first-child { min-width: 0; white-space: pre-line; }
+.cr-m span:last-child:not(:first-child) { flex: none; text-align: right; }
+#crPosRows .cr-m { flex-wrap: wrap; row-gap: 1px; }
+#crPosRows .cr-m span:last-child:not(:first-child) { margin-left: auto; }
+#cryptoPage .cr-up { color: var(--plus); } #cryptoPage .cr-dn { color: var(--minus); } #cryptoPage .cr-z { color: var(--muted); }
+.cr-big { margin-top: 6px; font-size: calc(34 * var(--u)); font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.cr-sub { margin-top: 3px; font-size: calc(13.5 * var(--u)); color: var(--muted); font-variant-numeric: tabular-nums; }
+.cr-kv { margin-top: 14px; border-top: 1px solid var(--line); }
+.cr-kv div { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: calc(15 * var(--u)); font-variant-numeric: tabular-nums; }
+.cr-kv div:last-child { border-bottom: 0; padding-bottom: 0; }
+.cr-kv span:first-child { color: var(--muted); }
+.cr-kv span:last-child { font-weight: 600; white-space: nowrap; }
+.cr-kv div.w span { color: var(--warn); } /* ненормальное состояние: не обновлено, не сходится с биржей, не учтено */
+.cr-kv div.w span:first-child { flex: none; }
+.cr-kv div.w span:last-child { white-space: normal; text-align: right; overflow-wrap: anywhere; }
+.cr-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--chip); padding: 4px; border-radius: 14px; margin-top: 12px; }
+.cr-seg button { height: 36px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-weight: 600; font-size: calc(14.5 * var(--u)); }
+.cr-seg button.on { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.cr-months { margin-top: 16px; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; row-gap: 14px; padding-bottom: 2px; font-size: calc(14.5 * var(--u)); font-variant-numeric: tabular-nums; } /* одна сетка на все месяцы: колонка сумм — по самой длинной */
+.cr-months[hidden] { display: none; }
+.cr-mo { display: contents; }
+.cr-mo .l { color: var(--muted); }
+.cr-mo .t { position: relative; height: 14px; }
+.cr-mo .t::before { content: ""; position: absolute; left: min(var(--ax, 0%), calc(100% - 1px)); top: -3px; bottom: -3px; width: 1px; background: var(--line); }
+.cr-mo .t i { position: absolute; top: 2px; height: 10px; border-radius: 3px; }
+.cr-mo .v { text-align: right; font-weight: 600; white-space: nowrap; }
+.cr-mo .v.cr-z { font-weight: 500; }
+.cr-day { margin: 12px 0 0; font-size: calc(12.5 * var(--u)); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.cr-total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; margin-top: 6px; }
+.cr-total .cr-big { margin: 0; font-size: calc(28 * var(--u)); }
+.cr-total > div:last-child { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#cryptoPage.cr-wait .cr-card:not(#crCon) { opacity: .5; } /* выбран другой год — до ответа цифры прежнего приглушены */
 .cr-steps { margin-top: 4px; }
 .cr-step { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .cr-step.col { border-bottom: 0; padding-bottom: 0; }
@@ -795,16 +828,34 @@ button.txd-row:active { background: var(--chip); }
     <ul class="bk-list" id="bkList"></ul>
     <div class="bk-empty" id="bkEmpty" hidden></div>
   </section>
-  <section id="cryptoPage" aria-label="Crypto"> <!-- его слова 25.12.2026; версия 222 — подключение Revolut X -->
+  <section id="cryptoPage" aria-label="Crypto"> <!-- его слова 25.12.2026; 222 — подключение Revolut X, 224 — раздел результата -->
     <div class="cr-top"><div class="cr-brand">Crypto</div><button class="cr-icon" id="crRefresh" type="button" aria-label="Обновить" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
     <div class="cr-filters">
-      <button class="cr-pill" type="button" disabled><span>Ярослав</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-      <button class="cr-pill" type="button" disabled><span>Revolut X</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-      <button class="cr-pill dim" type="button" disabled><span id="crYear"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="cr-pill" id="crWhoBtn" type="button"><span id="crWho">Ярослав</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="cr-pill" id="crSrcBtn" type="button"><span>Revolut X</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="cr-pill" id="crYearBtn" type="button"><span id="crYear"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
-    <div class="cr-card" id="crOk" hidden>
-      <div class="cr-h"><span>На бирже</span><b id="crOkSt">подключено</b></div>
-      <div class="cr-rows" id="crRows"></div>
+    <div class="cr-card" id="crMsg" hidden><div class="cr-none" id="crMsgText"></div></div>
+    <div class="cr-card" id="crRes" hidden>
+      <div class="cr-h"><span>Результат</span><b id="crResY"></b></div>
+      <div class="cr-big" id="crResV"></div>
+      <div class="cr-sub" id="crResS"></div>
+      <div class="cr-kv" id="crResK"></div>
+    </div>
+    <div class="cr-card" id="crCut" hidden>
+      <div class="cr-h"><span>В разрезе</span></div>
+      <div class="cr-seg"><button id="crSegC" type="button">По монетам</button><button id="crSegM" type="button">По месяцам</button></div>
+      <div class="cr-rows" id="crCoins"></div>
+      <div class="cr-months" id="crMonths" hidden></div>
+    </div>
+    <div class="cr-card" id="crPos" hidden>
+      <div class="cr-h"><span>Позиция сейчас</span><b id="crPosAt"></b></div>
+      <div class="cr-total" id="crPosT"><div class="cr-big" id="crPosV"></div><div id="crPosPl"></div></div>
+      <div class="cr-rows" id="crPosRows"></div>
+    </div>
+    <div class="cr-card" id="crDeals" hidden>
+      <div class="cr-h"><span>Сделки</span><b id="crDealsN"></b></div>
+      <div id="crDealsBox"></div>
     </div>
     <div class="cr-card" id="crCon" hidden>
       <div class="cr-h"><span>Подключение</span><b>Revolut X</b></div>
@@ -944,6 +995,13 @@ button.txd-row:active { background: var(--chip); }
     </div>
   </div>
 </div>
+<div class="sheet" id="crPickSheet" hidden> <!-- Crypto: выбор «кто / источник / год» -->
+  <div class="sheet-back" id="crPickBack"></div>
+  <div class="sheet-body" role="dialog" aria-labelledby="crPickTitle">
+    <div class="sheet-head"><span id="crPickTitle"></span><button id="crPickClose" type="button" aria-label="Закрыть">✕</button></div>
+    <ul class="sheet-list" id="crPickList"></ul>
+  </div>
+</div>
 <div class="sheet" id="moreSheet" hidden> <!-- «More» нижнего меню: остальные разделы (его слово 17.11.2026) -->
   <div class="sheet-back" id="moreBack"></div>
   <div class="sheet-body" role="dialog" aria-label="Разделы">
@@ -990,7 +1048,7 @@ button.txd-row:active { background: var(--chip); }
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "223"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var APP_VERSION = "224"; // совпадает с номером кэша в sw.js — видно в меню «…»
   var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
@@ -2757,25 +2815,124 @@ button.txd-row:active { background: var(--chip); }
     if (t === "crypto") crOpen();
   }
   // ---------- Crypto (его слова 25.12.2026) ----------
-  // Версия 222 — первый шаг: подключение Revolut X по принятому макету. Пару ключей создает функция cash (crypto_init) и
-  // отдает только открытый ключ: его копируют в Revolut X (API keys, только чтение); код API оттуда вписывается здесь
-  // (crypto_connect) — в чат и в репозиторий он не попадает, на телефоне не хранится. После подключения — карточка
-  // «На бирже» с остатками (crypto_balances). Кнопки «кто / источник / год» пока только вид: выбор появится вместе с
-  // разделом результата (шаг 2). Телефон помнит последний ответ (cash_crypto) — раздел открывается без пустого экрана.
-  var cr = { busy: false, sending: false, connected: false, pub: "", bal: [], st: "", err: "", copied: false, gen: 0 }; // gen растет при подключении и сбросе: ответ запроса, начатого раньше, не применяется
-  (function () { var c = ls("cash_crypto"); if (c && typeof c === "object") { cr.connected = !!c.connected; cr.pub = String(c.pub || ""); cr.bal = Array.isArray(c.bal) ? c.bal : []; } })();
-  var CR_NAME = { BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana", XRP: "XRP", ADA: "Cardano", DOGE: "Dogecoin", DOT: "Polkadot", LTC: "Litecoin", LINK: "Chainlink", USDT: "Tether", USDC: "USD Coin", EUR: "Евро", USD: "Доллар", GBP: "Фунт" };
-  var CR_SIGN = { EUR: "€", USD: "$", GBP: "£" };
-  var crNf = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 8 });
-  function crAmount(b) { var n = Number(b.total) || 0, c = String(b.currency || ""); return CR_SIGN[c] ? nf.format(n) + " " + CR_SIGN[c] : crNf.format(n); }
+  // 222 — подключение Revolut X: пару ключей создает функция cash (crypto_init) и отдает только открытый ключ, его копируют
+  // в Revolut X (API keys, только чтение); код API оттуда вписывается здесь (crypto_connect) — в чат и в репозиторий он не
+  // попадает, на телефоне не хранится. 224 — раздел по принятому макету (его «Вид подходит», «да» 25.12.2026): «Результат»,
+  // «В разрезе» (монеты / месяцы), «Позиция сейчас», «Сделки»; считает сервер (crypto_pnl), операции с биржи в базу кладет
+  // crypto_sync. При открытии: цифры из памяти телефона сразу, затем crypto_pnl (свежие цены); выгрузка с биржи — если
+  // прошлая старше 10 минут, по ↻ и по свайпу вниз. История не дочитана (more) — дочитывается в фоне порциями.
+  // Кнопки: «кто» (Настя — не подключено), «источник» (один — Revolut X), «год» (годы со сделками). Подсказок нет.
+  var cr = { busy: false, filling: false, sending: false, ywait: false, connected: false, pub: "", st: "", err: "", copied: false, gen: 0, req: 0, // gen растет при подключении и сбросе, req — с каждым crypto_pnl: ответ запроса, начатого раньше, не применяется
+    who: "me", year: null, view: "coins", pnl: null, mem: null, again: false, srv: false, fill: 0, yreq: 0, rej: "" }; // year null — год по умолчанию (его выбирает сервер); mem — ответ для него, только он хранится на телефоне
+  (function () { var c = ls("cash_crypto"); if (c && typeof c === "object") { cr.connected = !!c.connected; cr.pub = String(c.pub || ""); cr.pnl = cr.mem = c.pnl && typeof c.pnl === "object" && c.pnl.sum ? c.pnl : null; cr.rej = /^(401|403)$/.test(c.rej) ? c.rej : ""; if (cr.rej) cr.err = crRejErr(); } })();
+  var CR_NAME = { BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana", XRP: "XRP", ADA: "Cardano", DOGE: "Dogecoin", DOT: "Polkadot", LTC: "Litecoin", LINK: "Chainlink", USDT: "Tether", USDC: "USD Coin" };
+  var CR_MON = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+  var CR_STALE = 10 * 60000, CR_FILL = 24; // выгрузка старше 10 минут — обновить при открытии; фоновых порций истории за раз
+  var crNf = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 8 }), crNf4 = new Intl.NumberFormat("ru-RU", { maximumSignificantDigits: 4 }), crNf1 = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  var crNf2 = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }), crNf4d = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 4 });
+  var crPick = { sheet: $("crPickSheet"), list: $("crPickList") };
+  function crSg(n) { n = Number(n) || 0; var a = nf.format(Math.abs(n)); return Math.abs(n) < 0.005 ? a : (n > 0 ? "+" : "−") + a; } // сумма со знаком
+  function crCls(n) { n = Number(n) || 0; return Math.abs(n) < 0.005 ? " cr-z" : n > 0 ? " cr-up" : " cr-dn"; }
+  function crPct(p) { p = Number(p) || 0; return (Math.abs(p) < 0.05 ? "" : p > 0 ? "+" : "−") + crNf1.format(Math.abs(p)) + " %"; }
+  function crQty(q) { q = Number(q) || 0; return (Math.abs(q) >= 1000 ? crNf2 : Math.abs(q) >= 1 ? crNf4d : crNf).format(q); } // количество: крупное — короче, чтобы тикер не уходил в «…»
+  function crPrice(p) { p = Number(p) || 0; return Math.abs(p) >= 1 ? nf.format(p) : crNf4.format(p); } // дешевые монеты — четыре значащие цифры
+  function crWhen(v) { var d = new Date(v); if (!v || isNaN(d)) return ""; var p = function (n) { return (n < 10 ? "0" : "") + n; }; return p(d.getDate()) + "." + p(d.getMonth() + 1) + ", " + p(d.getHours()) + ":" + p(d.getMinutes()); }
   function crKeyShort() { var b = cr.pub.replace(/-----[^-]+-----/g, "").replace(/\s+/g, ""); return !b ? "—" : b.length > 24 ? b.slice(0, 22) + "…" : b; }
   function crCodeOk(v) { return /^[\x21-\x7e]{32,128}$/.test(v); } // то же правило, что на сервере (apiKeyOk)
-  function crSave() { if (token()) ls("cash_crypto", { connected: cr.connected, pub: cr.pub, bal: cr.bal }); }
-  function crReset() { cr.gen++; cr.connected = false; cr.pub = ""; cr.bal = []; cr.st = ""; cr.err = ""; cr.copied = false; $("crCode").value = ""; }
+  function crSave() { if (token()) ls("cash_crypto", { connected: cr.connected, pub: cr.pub, pnl: cr.mem, rej: cr.rej }); }
+  function crRejErr() { return "Revolut не принимает ключ · " + cr.rej; } // rej: Revolut отверг ключ (401, 403) — форма подключения стоит, пока не подключат заново или выгрузка не пройдет
+  function crOff() { cr.connected = false; cr.srv = false; cr.pnl = cr.mem = null; cr.year = null; cr.st = ""; if (cr.rej) { cr.rej = ""; cr.err = ""; } }
+  function crFillOff() { cr.fill++; cr.filling = false; } // прежнее дочитывание больше ничего не делает
+  function crDenied(e, gen) { if (!(e && e.code === "unauthorized") || gen !== cr.gen) return false; token(null); showSetup("Код не подошел"); return true; }
+  function crYearFix() { // кнопка года — по тому расчету, что на экране
+    if (cr.pnl && cr.year !== null && cr.pnl.year !== cr.year) cr.year = cr.mem && cr.mem.year === cr.pnl.year ? null : cr.pnl.year;
+    cr.ywait = false;
+  }
+  function crReset() { cr.gen++; crFillOff(); crOff(); cr.pub = ""; cr.who = "me"; cr.view = "coins"; cr.err = ""; cr.copied = false; cr.ywait = false; cr.again = false; $("crCode").value = ""; }
+  function crStale() { var t = cr.pnl && cr.pnl.synced ? Date.parse(cr.pnl.synced) : NaN; return !(Date.now() - t < CR_STALE); }
+  function crRow(ava, name, amt, left, right, rightCls) {
+    var r = node("div", "cr-row"), m = node("div", "cr-m");
+    r.appendChild(node("div", "cr-ava" + (ava.length > 3 ? " s" : ""), ava.slice(0, 4))); r.appendChild(node("div", "cr-n", name)); r.appendChild(node("div", "cr-a", amt));
+    m.appendChild(node("span", "", left)); if (right) m.appendChild(node("span", (rightCls || "").trim(), right));
+    r.appendChild(m); return r;
+  }
+  function crKv(box, name, val, cls) { var d = node("div", cls === "w" ? "w" : ""); d.appendChild(node("span", "", name)); d.appendChild(node("span", cls && cls !== "w" ? cls.trim() : "", val)); box.appendChild(d); }
+  function crCards(p) {
+    var sum = p.sum || {}, pos = p.pos || {}, coins = p.coins || [], months = p.months || [], deals = p.deals || [], rows = pos.rows || [], box, max = 0, day = "", list = null;
+    // Результат
+    $("crResY").textContent = String(p.year || "");
+    $("crResV").className = "cr-big" + crCls(sum.result); $("crResV").textContent = crSg(sum.result) + " €";
+    $("crResS").hidden = !(sum.invested > 0);
+    $("crResS").textContent = "вложено " + nf.format(Number(sum.invested) || 0) + " €" + (sum.pct === null || sum.pct === undefined ? "" : " · " + crPct(sum.pct));
+    box = $("crResK"); box.textContent = "";
+    crKv(box, "Закрытые сделки", crSg(sum.closed) + " €", crCls(sum.closed));
+    crKv(box, "Открытая позиция", crSg(sum.open) + " €", crCls(sum.open));
+    crKv(box, "Комиссии", (sum.fees > 0.005 ? "−" : "") + nf.format(Number(sum.fees) || 0) + " €", sum.fees > 0.005 ? " cr-dn" : " cr-z");
+    if (cr.st) crKv(box, "Не обновлено", crWhen(p.synced), "w");
+    if (p.more && !cr.filling && !cr.busy) crKv(box, "История не дочитана", "", "w");
+    if (p.odd > 0) crKv(box, "Не учтено операций", String(p.odd), "w");
+    var nop = ((p.pos && p.pos.rows) || []).filter(function (x) { return x.now === null || x.now === undefined; }).map(function (x) { return x.coin; });
+    if (p.live === false || nop.length) crKv(box, "Нет цен с биржи", nop.join(", "), "w"); // позиция и результат — без переоценки этих монет
+    if (p.drift && p.drift.length) crKv(box, "Не сходится с биржей", p.drift.map(function (d) { return d.coin; }).join(", "), "w");
+    // В разрезе
+    $("crCut").hidden = !coins.length;
+    $("crSegC").classList.toggle("on", cr.view === "coins"); $("crSegM").classList.toggle("on", cr.view === "months");
+    $("crCoins").hidden = cr.view !== "coins"; $("crMonths").hidden = cr.view !== "months";
+    box = $("crCoins"); box.textContent = "";
+    coins.forEach(function (c) {
+      var r = crRow(String(c.coin), CR_NAME[c.coin] || String(c.coin), crSg(c.result) + " €", "закрыто " + crSg(c.closed) + " · открыто " + crSg(c.open) + (c.fees > 0.005 ? "\nкомиссии " + nf.format(c.fees) : ""));
+      r.children[2].className += crCls(c.result); box.appendChild(r);
+    });
+    box = $("crMonths"); box.textContent = "";
+    var up = 0, dn = 0, ax;
+    months.forEach(function (v) { v = Number(v) || 0; if (v > up) up = v; if (-v > dn) dn = -v; });
+    max = up + dn; ax = max > 0 ? dn / max * 100 : 0; // ось делит полосу по данным: один масштаб для плюса и минуса
+    box.style.setProperty("--ax", ax.toFixed(2) + "%");
+    CR_MON.forEach(function (name, i) {
+      var v = Number(months[i]) || 0, r = node("div", "cr-mo"), t = node("span", "t"), w = max > 0 ? Math.abs(v) / max * 100 : 0, bar;
+      r.appendChild(node("span", "l", name));
+      if (Math.abs(v) >= 0.005) { // плюс вправо от оси, минус влево
+        bar = node("i"); w = Math.max(w, 1.5);
+        bar.style.cssText = v > 0 ? "left:" + ax.toFixed(2) + "%;width:" + Math.min(w, 100 - ax).toFixed(2) + "%;background:var(--plus)" : "right:" + (100 - ax).toFixed(2) + "%;width:" + Math.min(w, ax).toFixed(2) + "%;background:var(--minus)";
+        t.appendChild(bar);
+      }
+      r.appendChild(t); r.appendChild(node("span", "v" + crCls(v), crSg(v) + " €")); box.appendChild(r);
+    });
+    // Позиция сейчас
+    $("crPosAt").textContent = crWhen(p.at);
+    $("crPosT").hidden = !rows.length;
+    $("crPosV").textContent = nf.format(Number(pos.value) || 0) + " €";
+    $("crPosPl").className = crCls(pos.pl).trim(); $("crPosPl").textContent = crSg(pos.pl) + " €";
+    box = $("crPosRows"); box.textContent = "";
+    rows.forEach(function (x) {
+      var no = x.now === null || x.now === undefined;
+      box.appendChild(crRow(String(x.coin), crQty(x.qty) + " " + x.coin, x.value === null || x.value === undefined ? "—" : nf.format(x.value) + " €",
+        "куплено по " + crPrice(x.buy) + "\nсейчас " + (no ? "—" : crPrice(x.now)),
+        x.pl === null || x.pl === undefined ? "" : crSg(x.pl) + (x.pct === null || x.pct === undefined ? "" : " · " + crPct(x.pct)), crCls(x.pl)));
+    });
+    if (pos.eur > 0.005) box.appendChild(crRow("€", "Евро на бирже", nf.format(pos.eur) + " €", "не вложено"));
+    if (!box.children.length) box.appendChild(node("div", "cr-none", "нет позиции"));
+    // Сделки: по дням, новые сверху
+    $("crDealsN").textContent = deals.length ? String(deals.length) : "";
+    box = $("crDealsBox"); box.textContent = "";
+    deals.forEach(function (d) {
+      var buy = d.kind === "buy", dd = String(d.day || "");
+      if (dd !== day) { day = dd; box.appendChild(node("div", "cr-day", Number(dd.slice(8, 10)) + " " + (MONTHS_G[Number(dd.slice(5, 7)) - 1] || ""))); list = node("div", "cr-rows"); box.appendChild(list); }
+      list.appendChild(crRow(String(d.coin), (buy ? "Покупка " : "Продажа ") + crQty(d.qty) + " " + d.coin, (buy ? "−" : "+") + nf.format(Number(d.eur) || 0) + " €",
+        "по " + crPrice(d.price) + (d.fee > 0.005 ? " · комиссия " + nf.format(d.fee) : ""),
+        d.result === null || d.result === undefined ? "" : "итог " + crSg(d.result), crCls(d.result)));
+    });
+    if (!deals.length) box.appendChild(node("div", "cr-none", "нет сделок"));
+  }
   function crRender() {
-    $("crCon").hidden = cr.connected; $("crOk").hidden = !cr.connected;
-    $("crRefresh").hidden = !cr.connected; $("crRefresh").classList.toggle("spin", cr.busy);
-    if (!cr.connected) {
+    var me = cr.who === "me", on = cr.connected || (cr.busy && cr.srv), con = me && !on, p = me && on ? cr.pnl : null; // srv: сервер уже ответил «подключено», расчет еще идет — формы подключения нет
+    $("crWho").textContent = me ? "Ярослав" : "Настя";
+    $("crYear").textContent = String(cr.year || (cr.pnl && cr.pnl.year) || new Date().getFullYear());
+    $("crRefresh").hidden = !(me && on); $("crRefresh").classList.toggle("spin", cr.busy || cr.filling);
+    $("cryptoPage").classList.toggle("cr-wait", cr.ywait);
+    $("crCon").hidden = !con; $("crMsg").hidden = con || !!p;
+    ["crRes", "crCut", "crPos", "crDeals"].forEach(function (id) { $(id).hidden = !p; });
+    if (con) {
       $("crKey").textContent = crKeyShort();
       $("crCopy").disabled = !cr.pub; $("crCopyText").textContent = cr.copied ? "Скопирован" : "Скопировать";
       $("crCode").classList.toggle("bad", !!cr.err); $("crCode").readOnly = cr.sending;
@@ -2784,53 +2941,104 @@ button.txd-row:active { background: var(--chip); }
       return;
     }
     $("crCode").value = ""; // код API после подключения в поле не остается
-    $("crOkSt").textContent = cr.st || "подключено";
-    var box = $("crRows"); box.textContent = "";
-    cr.bal.forEach(function (b) {
-      var c = String(b.currency || ""), r = node("div", "cr-row");
-      r.appendChild(node("div", "cr-ava" + (c.length > 3 ? " s" : ""), c.slice(0, 4))); r.appendChild(node("div", "cr-n", CR_NAME[c] || c)); r.appendChild(node("div", "cr-a", crAmount(b)));
-      box.appendChild(r);
-    });
-    if (!cr.bal.length) box.appendChild(node("div", "cr-none", "пусто"));
+    if (!p) { $("crMsgText").textContent = !me ? "не подключено" : cr.busy ? "Загружаю…" : cr.st || "нет данных"; return; }
+    crCards(p);
   }
-  function crLoad() {
-    if (cr.busy || cr.sending) return Promise.resolve();
-    var gen = cr.gen, srv = false;
-    cr.busy = true; crRender();
-    return api("crypto_init").then(function (j) {
+  function crKey(gen) { // форма подключения показывает открытый ключ: нет его в памяти — спросить
+    if (cr.pub) return Promise.resolve();
+    return api("crypto_init").then(function (j) { if (gen === cr.gen && j.public_key) cr.pub = j.public_key; }, function () { /* покажется при следующем открытии */ });
+  }
+  function crPnl(gen) { // true — ответ применен
+    var req = ++cr.req, y = cr.year;
+    return api("crypto_pnl", y ? { year: y } : {}).then(function (j) {
+      if (gen !== cr.gen || req !== cr.req) return false;
+      if (j.connected === false) { crOff(); return crKey(gen).then(function () { return false; }); }
+      cr.connected = true; cr.pnl = j; cr.st = ""; cr.err = ""; cr.ywait = false;
+      if (y === null) cr.mem = j; else if (cr.year === y && j.year) cr.year = cr.mem && cr.mem.year === j.year ? null : j.year; // сервер отдал другой год (в запрошенном нет сделок) — кнопка показывает его
+      crRender();
+      return true;
+    });
+  }
+  function crSync(gen) { // выгрузка с биржи, затем расчет; история не дочитана — остальное в фоне
+    return api("crypto_sync", {}, 40000).then(function (s) {
+      if (gen !== cr.gen) return;
+      if (s.connected === false) { crOff(); return crKey(gen); }
+      var m = /Revolut X: (401|403)/.exec(s.error || "");
+      if (m) { cr.connected = false; cr.srv = false; cr.st = ""; cr.rej = m[1]; cr.err = crRejErr(); return crKey(gen); } // ключ отозван или изменен — подключение заново; сделки в базе целы
+      if (cr.rej) { if (s.error) return; cr.rej = ""; cr.err = ""; } // ключ снова принят; другой сбой — этого не знаем, форма остается
+      return crPnl(gen).then(function (ok) {
+        if (gen !== cr.gen || !cr.connected) return;
+        if (s.error) { if (ok) cr.st = "не обновлено"; }
+        else if (s.more) crFill(gen, s.wait); // и когда расчет ушел другим запросом (сменили год)
+      });
+    });
+  }
+  function crFill(gen, wait) { // дочитывает историю порциями (у биржи лимит запросов); уход из раздела и новая загрузка останавливают
+    if (cr.filling) return;
+    var id = ++cr.fill, n = 0, got = false;
+    var stop = function (e) {
+      if (id !== cr.fill) return;
+      cr.filling = false;
+      if (crDenied(e, gen)) return;
+      if (gen === cr.gen && got) crPnl(gen).then(function () { if (gen === cr.gen) crSave(); crRender(); }, function (e2) { if (gen !== cr.gen || crDenied(e2, gen)) return; crYearFix(); cr.st = "не обновлено"; crRender(); }); // расчет не пришел — кнопка года по тому, что на экране
+      else crRender();
+    };
+    var step = function (w) {
+      setTimeout(function () {
+        if (id !== cr.fill) return;
+        if (gen !== cr.gen || cr.busy || cr.sending || !document.body.classList.contains("tab-crypto") || ++n > CR_FILL) { stop(); return; }
+        api("crypto_sync", {}, 40000).then(function (s) {
+          if (id !== cr.fill) return;
+          if (gen !== cr.gen || s.connected === false || s.error) { stop(); return; }
+          got = true;
+          if (s.more) step(s.wait); else stop();
+        }, stop);
+      }, Math.min(70, Math.max(1, Number(w) || 2)) * 1000);
+    };
+    cr.filling = true; step(wait);
+  }
+  function crData(gen, force) {
+    var first = cr.pnl && (force || crStale()) ? Promise.resolve(true) : crPnl(gen); // цифры на экране есть и выгрузка нужна — сразу она; иначе сначала расчет по тому, что в базе
+    return first.then(function (ok) {
+      if (!ok || gen !== cr.gen) return;
+      if (force || crStale()) return crSync(gen);
+      if (cr.pnl && cr.pnl.more) crFill(gen); // выгрузка свежая, но история не дочитана
+    });
+  }
+  function crLoad(force) {
+    if (cr.who !== "me" || cr.busy || cr.sending) return Promise.resolve();
+    var gen = cr.gen;
+    crFillOff(); cr.srv = false; cr.busy = true; crRender();
+    return (cr.connected ? crData(gen, force) : api("crypto_init").then(function (j) {
       if (gen !== cr.gen) return;
       if (j.public_key) cr.pub = j.public_key;
-      srv = !!j.connected;
-      if (!srv) { cr.connected = false; cr.bal = []; cr.st = ""; return; }
-      return api("crypto_balances").then(function (b) { // вид меняется только по ответу об остатках: без мигания формы
-        if (gen !== cr.gen) return;
-        if (b.connected === false) { cr.connected = false; cr.bal = []; cr.st = ""; return; }
-        cr.connected = true; cr.bal = b.balances || []; cr.st = ""; cr.err = "";
-      });
-    }).catch(function (e) {
+      if (j.connected) { if (cr.rej) return crSync(gen); cr.srv = true; return crData(gen, force); } // вид меняется только по ответу с данными: без мигания; ключ был отвергнут — сначала выгрузка, форма на месте
+      crOff();
+    })).catch(function (e) {
       if (gen !== cr.gen) return;
       if (e && e.code === "unauthorized") { token(null); showSetup("Код не подошел"); return; }
-      var m = /Revolut X: (401|403)/.exec(e && e.message || "");
-      if (m) { cr.connected = false; cr.bal = []; cr.err = "Revolut не принял код · " + m[1]; } // ключ отозван или изменен — подключение заново
-      else if (srv || cr.connected) { cr.connected = true; cr.st = "не обновлено"; }
+      if (cr.connected || cr.srv) { cr.connected = true; cr.st = "не обновлено"; if (cr.yreq !== cr.req) crYearFix(); } // сервер сказал «подключено», расчет не пришел — не форма подключения
       else if (!cr.pub) cr.err = explain(e); // первый вход без связи: ключа еще нет
-    }).then(function () { cr.busy = false; if (gen === cr.gen) crSave(); crRender(); });
+    }).then(function () {
+      cr.busy = false; if (gen === cr.gen) crSave(); crRender();
+      if (cr.again) { cr.again = false; crLoad(true); } // подключение прошло, пока шла прежняя загрузка
+    });
   }
   function crConnect() {
     var v = $("crCode").value.trim();
     if (!v || cr.sending) return;
     if (!crCodeOk(v)) { cr.err = "Код не подходит"; crRender(); return; }
-    var gen = ++cr.gen;
-    cr.sending = true; cr.err = ""; crRender();
+    var gen = ++cr.gen, ok = false;
+    crFillOff(); cr.sending = true; cr.err = ""; crRender();
     api("crypto_connect", { api_key: v }, 40000).then(function (j) {
       if (gen !== cr.gen) return;
-      if (j.connected) { cr.connected = true; cr.bal = j.balances || []; cr.st = ""; }
+      if (j.connected) { ok = true; cr.connected = true; cr.pnl = cr.mem = null; cr.year = null; cr.st = ""; cr.rej = ""; } // новый ключ — история читается заново
       else cr.err = j.status ? "Revolut не принял код · " + j.status : "Revolut не ответил";
     }, function (e) {
       if (gen !== cr.gen) return;
       if (e && e.code === "unauthorized") { token(null); showSetup("Код не подошел"); return; }
       cr.err = e && e.code === "bad" ? "Код не подходит" : explain(e);
-    }).then(function () { cr.sending = false; if (gen === cr.gen) crSave(); crRender(); });
+    }).then(function () { cr.sending = false; if (gen === cr.gen) crSave(); crRender(); if (ok && gen === cr.gen) { if (cr.busy) cr.again = true; else crLoad(true); } });
   }
   function crCopy() { // сначала способ, который срабатывает прямо в нажатии (iPhone), буфер браузера — запасной
     if (!cr.pub) return;
@@ -2843,12 +3051,47 @@ button.txd-row:active { background: var(--chip); }
     if (ok) { done(); return; }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cr.pub).then(done, function () { /* буфер недоступен */ });
   }
-  function crOpen() { $("crYear").textContent = String(new Date().getFullYear()); cr.copied = false; crRender(); crLoad(); }
+  function crPickClose() { crPick.sheet.hidden = true; }
+  function crPickOpen(title, items, cur, done) {
+    $("crPickTitle").textContent = title; crPick.list.textContent = "";
+    items.forEach(function (it) {
+      var li = node("li"), b = node("button", it.v === cur ? "on" : "");
+      b.type = "button"; b.appendChild(node("span", "nm", it.t));
+      b.addEventListener("click", function () { crPickClose(); if (it.v !== cur) done(it.v); });
+      li.appendChild(b); crPick.list.appendChild(li);
+    });
+    crPick.sheet.hidden = false;
+  }
+  function crYearSet(y) { // другой год — только расчет, без выгрузки с биржи
+    var gen = cr.gen, my = cr.req + 1; // номер запроса, который сейчас уйдет
+    cr.year = cr.mem && cr.mem.year === y ? null : y;
+    if (cr.year === null) cr.pnl = cr.mem; // год по умолчанию — из памяти сразу, затем свежий расчет
+    cr.ywait = cr.year !== null; cr.yreq = my; crRender();
+    crPnl(gen).catch(function (e) {
+      if (gen !== cr.gen || cr.req !== my) return; // позже ушел другой запрос — решает он
+      if (crDenied(e, gen)) return;
+      crYearFix(); cr.st = "не обновлено"; // на экране остается прежний расчет, кнопка года — по нему
+    }).then(function () { if (gen !== cr.gen || cr.req === my) cr.ywait = false; crRender(); });
+  }
+  function crOpen() { cr.copied = false; crRender(); crLoad(); }
   $("crCopy").addEventListener("click", crCopy);
   $("crGo").addEventListener("click", crConnect);
-  $("crRefresh").addEventListener("click", function () { crLoad(); });
+  $("crRefresh").addEventListener("click", function () { crLoad(true); });
   $("crCode").addEventListener("input", function () { if (cr.err) cr.err = ""; crRender(); });
   $("crCode").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); crConnect(); } });
+  $("crSegC").addEventListener("click", function () { cr.view = "coins"; crRender(); });
+  $("crSegM").addEventListener("click", function () { cr.view = "months"; crRender(); });
+  $("crPickClose").addEventListener("click", crPickClose);
+  $("crPickBack").addEventListener("click", crPickClose);
+  $("crWhoBtn").addEventListener("click", function () {
+    crPickOpen("Кто", [{ v: "me", t: "Ярослав" }, { v: "nastia", t: "Настя" }], cr.who, function (v) { cr.who = v; crRender(); if (v === "me") crLoad(); });
+  });
+  $("crSrcBtn").addEventListener("click", function () { crPickOpen("Источник", [{ v: "revx", t: "Revolut X" }], "revx", function () { /* источник один */ }); });
+  $("crYearBtn").addEventListener("click", function () {
+    var now = new Date().getFullYear(), live = cr.who === "me" && cr.connected && cr.pnl, ys = live && Array.isArray(cr.pnl.years) ? cr.pnl.years.slice().sort(function (a, b) { return b - a; }) : [];
+    if (!ys.length) ys = [live && cr.pnl.year || now];
+    crPickOpen("Год", ys.map(function (y) { return { v: y, t: String(y) }; }), cr.year || (live ? cr.pnl.year : ys[0]), function (y) { if (live) crYearSet(y); });
+  });
   // ---------- Dashboard (его слова 19–20.11.2026) ----------
   // Имена функций Expenses — ex*: в Bank есть свои sp* (разделение операции); в 174–190 одноименная spRender отсюда затирала
   // банковскую, и «Разделить» в Bank не рисовалось (исправлено 22.11.2026). Перед выкатом проверять, что имена функций не повторяются
@@ -3363,7 +3606,8 @@ button.txd-row:active { background: var(--chip); }
   sheetSwipe(bel.perSheet, null, function () { bel.perSheet.hidden = true; });
   sheetSwipe($("bkCatSheet"), ".bk-cats", function () { $("bkCatSheet").hidden = true; });
   sheetSwipe(moreSheet, null, function () { moreSheet.hidden = true; });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (!ml.sheet.hidden) { mlClose(); return; } if (!cm.sheet.hidden) { cmClose(); return; } if (!el.sheet.hidden) sheetClose(); if (!el.countSheet.hidden) countClose(); if (!bel.sheet.hidden) txClose(); if (!bel.bankSheet.hidden) bel.bankSheet.hidden = true; } });
+  sheetSwipe(crPick.sheet, null, crPickClose);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (!crPick.sheet.hidden) { crPickClose(); return; } if (!ml.sheet.hidden) { mlClose(); return; } if (!cm.sheet.hidden) { cmClose(); return; } if (!el.sheet.hidden) sheetClose(); if (!el.countSheet.hidden) countClose(); if (!bel.sheet.hidden) txClose(); if (!bel.bankSheet.hidden) bel.bankSheet.hidden = true; } });
   el.comment.addEventListener("input", renderTpl);
   el.btnClear.addEventListener("pointerdown", function (e) { e.preventDefault(); }); // не ронять клавиатуру, если она открыта
   el.btnClear.addEventListener("click", function () { el.comment.value = ""; renderTpl(); if (document.activeElement === el.comment) el.comment.focus(); });
@@ -3402,7 +3646,7 @@ button.txd-row:active { background: var(--chip); }
   function ptrRefresh() {
     ptr.busy = true; ptr.ring.style.strokeDashoffset = ""; ptr.svg.style.transform = ""; el.ptr.classList.add("spin"); ptrDraw(56, true);
     var inBank = document.body.classList.contains("tab-bank"), inAssets = document.body.classList.contains("tab-assets"), inCrypto = document.body.classList.contains("tab-crypto");
-    Promise.all([inBank ? bkLoad() : inAssets ? dbLoad() : inCrypto ? crLoad() : refreshInit(), swUpdate()]).then(function (r) {
+    Promise.all([inBank ? bkLoad() : inAssets ? dbLoad() : inCrypto ? crLoad(true) : refreshInit(), swUpdate()]).then(function (r) {
       if (inBank || inAssets || inCrypto) { setTimeout(function () { ptrDraw(0, true); setTimeout(function () { el.ptr.classList.remove("spin"); ptr.busy = false; }, 350); }, 500); return; }
       if (r[0] && state.queue.length) flushQueue();
       setTimeout(function () { ptrDraw(0, true); setTimeout(function () { el.ptr.classList.remove("spin"); ptr.busy = false; }, 350); }, 500);
