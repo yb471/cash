@@ -96,6 +96,9 @@ body.tab-crypto #cryptoPage { display: flex; }
 .cr-row:last-child { border-bottom: 0; padding-bottom: 0; }
 .cr-ava { grid-row: 1 / 3; width: 38px; height: 38px; border-radius: 19px; display: grid; place-items: center; font-size: calc(12 * var(--u)); font-weight: 700; letter-spacing: .02em; background: var(--chip); color: var(--fg); overflow: hidden; }
 .cr-ava.s { font-size: calc(10 * var(--u)); letter-spacing: 0; }
+.cr-ava { position: relative; }
+.cr-ava img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #FFFFFF; } /* значок монеты ставится только уже загруженным — без проявления */
+.cr-ava.cr-ico { box-shadow: 0 0 0 1px var(--line); }
 .cr-n { font-weight: 500; font-size: calc(15.5 * var(--u)); overflow-wrap: anywhere; }
 .cr-a { text-align: right; font-weight: 600; font-size: calc(15.5 * var(--u)); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cr-none { padding: 14px 0 2px; color: var(--muted); font-size: calc(14 * var(--u)); }
@@ -1101,7 +1104,7 @@ button.txd-row:active { background: var(--chip); }
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "225"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var APP_VERSION = "226"; // совпадает с номером кэша в sw.js — видно в меню «…»
   var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
@@ -2879,6 +2882,38 @@ button.txd-row:active { background: var(--chip); }
   var cr = { busy: false, filling: false, sending: false, ywait: false, connected: false, pub: "", st: "", err: "", copied: false, gen: 0, req: 0, // gen растет при подключении и сбросе, req — с каждым crypto_pnl: ответ запроса, начатого раньше, не применяется
     who: "me", period: null, tab: "overview", view: "months", lots: true, all: false, ylast: "", pnl: null, mem: null, again: false, srv: false, fill: 0, yreq: 0, rej: "", sfail: false }; // period null — период по умолчанию (текущий год); mem — ответ для него, только он хранится на телефоне
   (function () { var c = ls("cash_crypto"); if (c && typeof c === "object") { cr.connected = !!c.connected; cr.pub = String(c.pub || ""); cr.pnl = cr.mem = c.pnl && typeof c.pnl === "object" && c.pnl.rep && typeof c.pnl.rep === "object" && c.pnl.rep.sum ? c.pnl : null; cr.rej = /^(401|403)$/.test(c.rej) ? c.rej : ""; if (cr.rej) cr.err = crRejErr(); } })(); // память версии 224 (без rep) не годится
+  // значки монет — файлы coins/<тикер>.svg этого же сайта (наборы web3icons, MIT, и cryptocurrency-icons, CC0); монеты вне списка — буквы
+  var CR_ICO = {}, crIco = {}; // crIco: тикер → { im, ok: null — в пути, true, false; on — значок уже можно ставить в строки }
+  "1inch aave abt ach ada aioz akt alcx aleo aleph algo alice ankr ape apt arb arpa ast atom auction audio aurora avax avt axs bal band bat bch bera blur blz bnb bnt boba btc c98 cake cc celo celr chz comp coti cow cro crv ctsi cvc dash dia dimo doge dot dydx egld ela ens etc eth eul farm fet fida fil flow flr fluid gala ghst glm gmt gods grt gtc gun hbar hft hnt honey hopr hype icp ilv imx inj jasmy kava knc krl ksm lcx ldo link lmwr lpt lqty lrc ltc magic mana mask math mdt mega metis mina mln mnde mog mon msol nct near nkn nmr ocean ogn op osmo oxt paxg pendle pepe perp plume png pol pols pond popcat powr prime pro pundix pyth qnt rad rare rari ray render req rlc rose rpl rsc rsr s safe sand sei shdw shib shx skl snx sol spa spell spx stg storj strk stx sui suku sushi swell swftc t taiko tia tlm ton toshi trac trb trx uma uni usdc usdt vet vtho wbt wld xaut xdc xlm xpl xrp xtz xyo yfi zen zk zora zrx".split(" ").forEach(function (c) { CR_ICO[c] = 1; });
+  function crIcoUrl(c) { return "coins/" + c + ".svg"; }
+  function crIcoGet(c) {
+    var e = crIco[c] = { im: new Image(), ok: null, on: false }; // ссылка на картинку держит ее в памяти
+    e.im.decoding = "async";
+    e.im.onload = function () { e.ok = true; crIcoLate(); };
+    e.im.onerror = function () { e.ok = false; };
+    e.im.src = crIcoUrl(c);
+  }
+  function crIcoWarm(p) { // значки монет отчета грузятся заранее: в строку ставится только загруженный
+    var rep = (p && p.rep) || {}, seen = {};
+    [p && p.pos && p.pos.rows, rep.coins, rep.lots, rep.ops].forEach(function (a) { if (Array.isArray(a)) a.forEach(function (x) { if (x && x.coin) seen[String(x.coin).toLowerCase()] = 1; }); });
+    Object.keys(seen).forEach(function (c) { if (CR_ICO.hasOwnProperty(c) && !crIco[c]) crIcoGet(c); });
+  }
+  function crIcoPut(el, c) { // только загруженный: картинка уже в памяти документа — рисуется сразу, поверх букв
+    var im = document.createElement("img"); im.alt = ""; im.decoding = "sync";
+    im.onerror = function () { im.remove(); el.classList.remove("cr-ico"); if (crIco[c]) { crIco[c].ok = false; crIco[c].on = false; } }; // картинка пропала — буквы
+    im.src = crIcoUrl(c); el.removeAttribute("data-ci");
+    if (im.complete && im.naturalWidth > 0) { el.appendChild(im); el.classList.add("cr-ico"); return; }
+    im.style.visibility = "hidden"; im.onload = function () { im.style.visibility = ""; el.classList.add("cr-ico"); }; el.appendChild(im); // страховка для Safari, как у логотипов Bank
+  }
+  function crIcoLate() { // догрузился после отрисовки: только если монеты сейчас нет на экране буквами
+    var all = Array.prototype.slice.call(document.querySelectorAll(".cr-ava[data-ci]")), seen = {};
+    all.forEach(function (el) { var r = el.getBoundingClientRect(); if (r.width > 0 && r.bottom > 0 && r.top < window.innerHeight) seen[el.getAttribute("data-ci")] = 1; });
+    for (var k in crIco) if (crIco[k].ok === true && !crIco[k].on && !seen[k]) crIco[k].on = true; // монета буквами на экране — буквами и остается, и при перерисовке тоже
+    all.forEach(function (el) { var c = el.getAttribute("data-ci"); if (crIco[c] && crIco[c].on) crIcoPut(el, c); });
+  }
+  function crIcoShow() { for (var k in crIco) if (crIco[k].ok === true) crIco[k].on = true; } // смена экрана (вход в раздел, вкладка): строки и так новые
+  window.addEventListener("online", function () { for (var c in crIco) if (crIco[c].ok === false) crIcoGet(c); });
+  if (document.readyState === "complete") crIcoWarm(cr.mem); else window.addEventListener("load", function () { crIcoWarm(cr.mem); }); // при запуске — после события load
   var CR_NAME = { BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana", XRP: "XRP", ADA: "Cardano", DOGE: "Dogecoin", DOT: "Polkadot", LTC: "Litecoin", LINK: "Chainlink", USDT: "Tether", USDC: "USD Coin" };
   var CR_MON = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
   var CR_STALE = 10 * 60000, CR_FILL = 24, CR_SHOW = 20; // выгрузка старше 10 минут — обновить при открытии; фоновых порций истории за раз; строк сделок до «Показать все»
@@ -2928,7 +2963,9 @@ button.txd-row:active { background: var(--chip); }
   }
   function crRow(ava, name, amt, cls) {
     var r = node("div", "cr-row");
-    r.appendChild(node("div", "cr-ava" + (ava.length > 3 ? " s" : ""), ava.slice(0, 4))); r.appendChild(node("div", "cr-n", name)); r.appendChild(node("div", "cr-a" + (cls || ""), amt));
+    var a = node("div", "cr-ava" + (ava.length > 3 ? " s" : ""), ava.slice(0, 4)), c = ava.toLowerCase();
+    if (crIco[c] && crIco[c].on) crIcoPut(a, c); else if (crIco[c]) a.setAttribute("data-ci", c);
+    r.appendChild(a); r.appendChild(node("div", "cr-n", name)); r.appendChild(node("div", "cr-a" + (cls || ""), amt));
     return r;
   }
   function crM(r, left, right, v, eps) { // вторая строка: слева пояснение, справа число со знаком
@@ -3154,7 +3191,7 @@ button.txd-row:active { background: var(--chip); }
       if (gen !== cr.gen || req !== cr.req) return false;
       if (j.connected === false) { crOff(); return crKey(gen).then(function () { return false; }); }
       if (!j.rep || typeof j.rep !== "object" || !j.rep.sum) throw { code: "server", message: "нет отчета" };
-      cr.connected = true; cr.pnl = j; cr.st = ""; cr.err = ""; cr.ywait = false;
+      cr.connected = true; cr.pnl = j; cr.st = ""; cr.err = ""; cr.ywait = false; crIcoWarm(j);
       if (per === null) cr.mem = j; else if (cr.period === per && String(j.rep.id) !== per) cr.period = String(j.rep.id) === crDef() ? null : String(j.rep.id); // сервер посчитал другой период — кнопки показывают его
       crRender();
       return true;
@@ -3305,13 +3342,13 @@ button.txd-row:active { background: var(--chip); }
     try { if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: name }).catch(function (e) { if (!e || e.name !== "AbortError") save(); }); return; } } catch (e) { /* поделиться нельзя — загрузка */ }
     save();
   }
-  function crOpen() { cr.copied = false; crRender(); crLoad(); }
+  function crOpen() { cr.copied = false; crIcoShow(); crRender(); crLoad(); }
   $("crCopy").addEventListener("click", crCopy);
   $("crGo").addEventListener("click", crConnect);
   $("crRefresh").addEventListener("click", function () { crLoad(true); });
   $("crCode").addEventListener("input", function () { if (cr.err) cr.err = ""; crRender(); });
   $("crCode").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); crConnect(); } });
-  Array.prototype.forEach.call($("crTabs").children, function (b) { b.addEventListener("click", function () { cr.tab = b.getAttribute("data-tab"); cr.all = false; crRender(); }); });
+  Array.prototype.forEach.call($("crTabs").children, function (b) { b.addEventListener("click", function () { cr.tab = b.getAttribute("data-tab"); cr.all = false; crIcoShow(); crRender(); }); });
   Array.prototype.forEach.call($("crPer").children, function (b) {
     b.addEventListener("click", function () {
       var k = b.getAttribute("data-p"), act, ys;
