@@ -72,6 +72,50 @@ body.tab-other .gear { visibility: hidden; }
 body.tab-assets .app > :not(.top):not(#assetsPage) { display: none !important; }
 body.tab-assets #assetsPage { display: flex; }
 body.tab-assets .gear { visibility: hidden; }
+/* Crypto (его слова 25.12.2026): раздел из «More»; версия 222 — экран подключения Revolut X по принятому макету (шапка раздела своя) */
+#cryptoPage { display: none; flex-direction: column; gap: 12px; --tile: #F2F4F6; }
+@media (prefers-color-scheme: dark) { #cryptoPage { --tile: #1D2329; } }
+body.tab-crypto .app > :not(#cryptoPage) { display: none !important; }
+body.tab-crypto #cryptoPage { display: flex; }
+.cr-top { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.cr-brand { flex: 1; font-weight: 700; font-size: calc(20 * var(--u)); letter-spacing: -.01em; }
+.cr-icon { width: 36px; height: 36px; padding: 0; border-radius: 18px; border: 0; background: var(--chip); color: var(--fg); display: grid; place-items: center; }
+.cr-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cr-icon.spin svg { animation: ptrspin .8s linear infinite; }
+.cr-filters { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.cr-pill { height: 40px; padding: 0 10px 0 12px; border: 0; border-radius: 20px; background: var(--surface); color: var(--fg); font-size: calc(14.5 * var(--u)); font-weight: 600;
+  display: flex; align-items: center; justify-content: space-between; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,.05); white-space: nowrap; overflow: hidden; cursor: default; }
+.cr-pill span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cr-pill svg { flex: none; width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cr-pill.dim { opacity: .45; }
+.cr-card { background: var(--surface); border-radius: 18px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.cr-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: calc(12.5 * var(--u)); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.cr-h b { font-weight: 700; text-transform: none; letter-spacing: 0; font-size: calc(13 * var(--u)); white-space: nowrap; }
+.cr-rows { margin-top: 6px; }
+.cr-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.cr-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.cr-ava { width: 38px; height: 38px; border-radius: 19px; display: grid; place-items: center; font-size: calc(12 * var(--u)); font-weight: 700; letter-spacing: .02em; background: var(--chip); color: var(--fg); overflow: hidden; }
+.cr-ava.s { font-size: calc(10 * var(--u)); letter-spacing: 0; }
+.cr-n { font-weight: 500; font-size: calc(15.5 * var(--u)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-a { text-align: right; font-weight: 600; font-size: calc(15.5 * var(--u)); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cr-none { padding: 14px 0 2px; color: var(--muted); font-size: calc(14 * var(--u)); }
+.cr-steps { margin-top: 4px; }
+.cr-step { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.cr-step.col { border-bottom: 0; padding-bottom: 0; }
+.cr-num { width: 30px; height: 30px; border-radius: 15px; background: var(--chip); color: var(--fg); display: grid; place-items: center; font-size: calc(14 * var(--u)); font-weight: 700; }
+.cr-st { font-weight: 600; font-size: calc(15.5 * var(--u)); }
+.cr-ss { margin-top: 2px; font-size: calc(13 * var(--u)); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-ss.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: calc(12 * var(--u)); }
+.cr-chip { height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--chip); color: var(--chip-fg); font-size: calc(14 * var(--u)); font-weight: 600; display: flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.cr-chip svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cr-chip[disabled] { opacity: .45; }
+.cr-inp { grid-column: 2 / 4; margin-top: 10px; width: 100%; height: 50px; border-radius: 14px; border: 1px solid var(--line); background: var(--tile); color: var(--fg); font-size: 16px; padding: 0 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; } /* 16px — iPhone не приближает экран при вводе */
+.cr-inp::placeholder { color: var(--muted); font-family: var(--font); }
+.cr-inp.bad { border-color: var(--minus); }
+.cr-err { grid-column: 2 / 4; margin-top: 8px; font-size: calc(13.5 * var(--u)); color: var(--minus); }
+.cr-save { margin-top: 16px; width: 100%; height: 54px; border: 0; border-radius: 16px; background: var(--accent); color: var(--accent-fg); font-size: calc(17 * var(--u)); font-weight: 700; }
+.cr-save[disabled] { opacity: .45; }
+@media (max-width: 389px) { .cr-step { column-gap: 10px; } .cr-st { font-size: calc(14.5 * var(--u)); } .cr-chip { padding: 0 12px; } } /* 375: названия шагов в одну строку */
 .db-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 .db-top [hidden] { display: none; }
 /* карточка раздела — на всю ширину экрана, как список операций в Bank (его слово 20.11.2026): без боковых полей и рамки, скругление 22px */
@@ -751,6 +795,40 @@ button.txd-row:active { background: var(--chip); }
     <ul class="bk-list" id="bkList"></ul>
     <div class="bk-empty" id="bkEmpty" hidden></div>
   </section>
+  <section id="cryptoPage" aria-label="Crypto"> <!-- его слова 25.12.2026; версия 222 — подключение Revolut X -->
+    <div class="cr-top"><div class="cr-brand">Crypto</div><button class="cr-icon" id="crRefresh" type="button" aria-label="Обновить" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
+    <div class="cr-filters">
+      <button class="cr-pill" type="button" disabled><span>Ярослав</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="cr-pill" type="button" disabled><span>Revolut X</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="cr-pill dim" type="button" disabled><span id="crYear"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+    <div class="cr-card" id="crOk" hidden>
+      <div class="cr-h"><span>На бирже</span><b id="crOkSt">подключено</b></div>
+      <div class="cr-rows" id="crRows"></div>
+    </div>
+    <div class="cr-card" id="crCon" hidden>
+      <div class="cr-h"><span>Подключение</span><b>Revolut X</b></div>
+      <div class="cr-steps">
+        <div class="cr-step">
+          <div class="cr-num">1</div>
+          <div><div class="cr-st">Открытый ключ</div><div class="cr-ss mono" id="crKey">—</div></div>
+          <button class="cr-chip" id="crCopy" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span id="crCopyText">Скопировать</span></button>
+        </div>
+        <div class="cr-step">
+          <div class="cr-num">2</div>
+          <div><div class="cr-st">Revolut X · API keys</div><div class="cr-ss">только чтение</div></div>
+          <a class="cr-chip" href="https://exchange.revolut.com/home?open=api-keys" target="_blank" rel="noopener noreferrer"><span>Открыть</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        </div>
+        <div class="cr-step col">
+          <div class="cr-num">3</div>
+          <div><div class="cr-st">Код API</div></div><div></div>
+          <input class="cr-inp" id="crCode" type="text" placeholder="вставить код" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Код API">
+          <div class="cr-err" id="crErr" hidden></div>
+        </div>
+      </div>
+      <button class="cr-save" id="crGo" type="button" disabled>Подключить</button>
+    </div>
+  </section>
 </div>
 
 <nav class="tabbar" aria-label="Разделы"><div class="tabbar-in">
@@ -873,6 +951,7 @@ button.txd-row:active { background: var(--chip); }
     <ul class="sheet-list more-list" id="moreList">
       <li><button type="button" data-tab="assets"><span class="em"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A9 9 0 1 1 8.5 3.7"/><path d="M12 3v9h9a9 9 0 0 0-9-9z"/></svg></span><span class="nm">Assets</span></button></li>
       <li><button type="button" data-tab="debts"><span class="em"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="nm">Debts</span></button></li>
+      <li><button type="button" data-tab="crypto"><span class="em"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.5h3a1.75 1.75 0 0 1 0 3.5h-3M10 12h3.5a1.75 1.75 0 0 1 0 3.5H10M10 8.5v7M11.5 7v1.5M11.5 15.5V17"/></svg></span><span class="nm">Crypto</span></button></li>
     </ul>
   </div>
 </div>
@@ -911,7 +990,7 @@ button.txd-row:active { background: var(--chip); }
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "221"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var APP_VERSION = "222"; // совпадает с номером кэша в sw.js — видно в меню «…»
   var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
@@ -965,7 +1044,7 @@ button.txd-row:active { background: var(--chip); }
       ls("cash_code", tag);
     }
     ls("cash_token", v);
-    if (v === null) { ls("cash_recent", null); ls("cash_balance", null); ls("cash_months", null); state.recent = []; state.balance = {}; state.months = {}; ls("bank_cache", null); ls("cash_assets", null); ls("cash_spend", null); ls("cash_plan", null); if (typeof db !== "undefined" && db) { db.sp = null; db.pl = null; } if (typeof as !== "undefined" && as) as.data = null; if (typeof bk !== "undefined" && bk) { bk.data = null; bk.loaded = false; } } // без кода — никаких чужих данных на экране и в памяти
+    if (v === null) { ls("cash_recent", null); ls("cash_balance", null); ls("cash_months", null); state.recent = []; state.balance = {}; state.months = {}; ls("bank_cache", null); ls("cash_assets", null); ls("cash_spend", null); ls("cash_plan", null); ls("cash_crypto", null); if (typeof db !== "undefined" && db) { db.sp = null; db.pl = null; } if (typeof as !== "undefined" && as) as.data = null; if (typeof bk !== "undefined" && bk) { bk.data = null; bk.loaded = false; } if (typeof cr !== "undefined" && cr) crReset(); } // без кода — никаких чужих данных на экране и в памяти
   }
   (function fromLink() {
     var cur = ls("cash_token"); if (cur && !ls("cash_code")) ls("cash_code", cur.slice(0, 12)); // код, сохраненный прежней версией
@@ -981,7 +1060,7 @@ button.txd-row:active { background: var(--chip); }
     else if (document.querySelector(".tab.on").getAttribute("data-tab") === "cash") $("section").textContent = SECTIONS.cash;
     renderTpl();
   }
-  function showSetup(msg) { document.body.classList.toggle("locked", !token()); el.setup.hidden = false; el.setupMsg.textContent = msg || ""; el.tokenInput.focus(); }
+  function showSetup(msg) { if (!token() && document.body.classList.contains("tab-crypto")) showTab("cash"); /* в Crypto поля кода нет */ document.body.classList.toggle("locked", !token()); el.setup.hidden = false; el.setupMsg.textContent = msg || ""; el.tokenInput.focus(); }
 
   // ---------- render ----------
   function setStatus(text, kind) { el.status.textContent = text || ""; el.status.className = "status" + (kind ? " " + kind : ""); }
@@ -2659,14 +2738,15 @@ button.txd-row:active { background: var(--chip); }
   // клавиатура открыта — видимая часть окна заметно ниже окна (фокус без касания на iOS клавиатуру не открывает, по нему не судим)
   window.addEventListener("resize", function () { bkFitSub(); }); // поворот, смена размера текста
   if (window.visualViewport) { var vv = window.visualViewport; vv.addEventListener("resize", function () { document.body.classList.toggle("kb", vv.height < window.innerHeight * 0.8); }); }
-  var SECTIONS = { dashboard: "Dashboard", cash: "Cash YB", bank: "Bank", debts: "Debts", assets: "Assets" };
-  var MORE = { assets: 1, debts: 1 }; // разделы в «More» (его слово 17.11.2026): внизу только Dashboard, Cash, Bank и More
+  var SECTIONS = { dashboard: "Dashboard", cash: "Cash YB", bank: "Bank", debts: "Debts", assets: "Assets", crypto: "Crypto" };
+  var MORE = { assets: 1, debts: 1, crypto: 1 }; // разделы в «More» (его слово 17.11.2026): внизу только Dashboard, Cash, Bank и More; Crypto — с версии 222
   var moreSheet = $("moreSheet"), moreList = $("moreList");
   function showTab(t) {
     var tabFor = MORE[t] ? "more" : t; // раздел из меню — подсвечен «More»
     Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (x) { var on = x.getAttribute("data-tab") === tabFor; x.classList.toggle("on", on); if (on) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
     Array.prototype.forEach.call(moreList.querySelectorAll("button"), function (x) { x.classList.toggle("on", x.getAttribute("data-tab") === t); });
-    document.body.classList.toggle("tab-other", !!MORE[t]); // Assets и Debts — заглушки
+    document.body.classList.toggle("tab-other", t === "assets" || t === "debts"); // Assets и Debts — заглушки
+    document.body.classList.toggle("tab-crypto", t === "crypto");
     document.body.classList.toggle("tab-bank", t === "bank");
     document.body.classList.toggle("tab-assets", t === "dashboard"); // блок Cash and Bank живет в Dashboard (его слово 19.11.2026; класс и id — прежние, от Assets)
     bkUndoHide(); // ушел из раздела — решение остается и уйдет в базу
@@ -2674,7 +2754,101 @@ button.txd-row:active { background: var(--chip); }
     window.scrollTo(0, 0);
     if (t === "bank") bankOpen();
     if (t === "dashboard") dbShow();
+    if (t === "crypto") crOpen();
   }
+  // ---------- Crypto (его слова 25.12.2026) ----------
+  // Версия 222 — первый шаг: подключение Revolut X по принятому макету. Пару ключей создает функция cash (crypto_init) и
+  // отдает только открытый ключ: его копируют в Revolut X (API keys, только чтение); код API оттуда вписывается здесь
+  // (crypto_connect) — в чат и в репозиторий он не попадает, на телефоне не хранится. После подключения — карточка
+  // «На бирже» с остатками (crypto_balances). Кнопки «кто / источник / год» пока только вид: выбор появится вместе с
+  // разделом результата (шаг 2). Телефон помнит последний ответ (cash_crypto) — раздел открывается без пустого экрана.
+  var cr = { busy: false, sending: false, connected: false, pub: "", bal: [], st: "", err: "", copied: false, gen: 0 }; // gen растет при подключении и сбросе: ответ запроса, начатого раньше, не применяется
+  (function () { var c = ls("cash_crypto"); if (c && typeof c === "object") { cr.connected = !!c.connected; cr.pub = String(c.pub || ""); cr.bal = Array.isArray(c.bal) ? c.bal : []; } })();
+  var CR_NAME = { BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana", XRP: "XRP", ADA: "Cardano", DOGE: "Dogecoin", DOT: "Polkadot", LTC: "Litecoin", LINK: "Chainlink", USDT: "Tether", USDC: "USD Coin", EUR: "Евро", USD: "Доллар", GBP: "Фунт" };
+  var CR_SIGN = { EUR: "€", USD: "$", GBP: "£" };
+  var crNf = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 8 });
+  function crAmount(b) { var n = Number(b.total) || 0, c = String(b.currency || ""); return CR_SIGN[c] ? nf.format(n) + " " + CR_SIGN[c] : crNf.format(n); }
+  function crKeyShort() { var b = cr.pub.replace(/-----[^-]+-----/g, "").replace(/\s+/g, ""); return !b ? "—" : b.length > 24 ? b.slice(0, 22) + "…" : b; }
+  function crCodeOk(v) { return /^[\x21-\x7e]{32,128}$/.test(v); } // то же правило, что на сервере (apiKeyOk)
+  function crSave() { if (token()) ls("cash_crypto", { connected: cr.connected, pub: cr.pub, bal: cr.bal }); }
+  function crReset() { cr.gen++; cr.connected = false; cr.pub = ""; cr.bal = []; cr.st = ""; cr.err = ""; cr.copied = false; $("crCode").value = ""; }
+  function crRender() {
+    $("crCon").hidden = cr.connected; $("crOk").hidden = !cr.connected;
+    $("crRefresh").hidden = !cr.connected; $("crRefresh").classList.toggle("spin", cr.busy);
+    if (!cr.connected) {
+      $("crKey").textContent = crKeyShort();
+      $("crCopy").disabled = !cr.pub; $("crCopyText").textContent = cr.copied ? "Скопирован" : "Скопировать";
+      $("crCode").classList.toggle("bad", !!cr.err); $("crCode").readOnly = cr.sending;
+      $("crErr").hidden = !cr.err; $("crErr").textContent = cr.err;
+      $("crGo").disabled = cr.sending || !$("crCode").value.trim(); $("crGo").textContent = cr.sending ? "Подключаю…" : "Подключить";
+      return;
+    }
+    $("crCode").value = ""; // код API после подключения в поле не остается
+    $("crOkSt").textContent = cr.st || "подключено";
+    var box = $("crRows"); box.textContent = "";
+    cr.bal.forEach(function (b) {
+      var c = String(b.currency || ""), r = node("div", "cr-row");
+      r.appendChild(node("div", "cr-ava" + (c.length > 3 ? " s" : ""), c.slice(0, 4))); r.appendChild(node("div", "cr-n", CR_NAME[c] || c)); r.appendChild(node("div", "cr-a", crAmount(b)));
+      box.appendChild(r);
+    });
+    if (!cr.bal.length) box.appendChild(node("div", "cr-none", "пусто"));
+  }
+  function crLoad() {
+    if (cr.busy || cr.sending) return Promise.resolve();
+    var gen = cr.gen, srv = false;
+    cr.busy = true; crRender();
+    return api("crypto_init").then(function (j) {
+      if (gen !== cr.gen) return;
+      if (j.public_key) cr.pub = j.public_key;
+      srv = !!j.connected;
+      if (!srv) { cr.connected = false; cr.bal = []; cr.st = ""; return; }
+      return api("crypto_balances").then(function (b) { // вид меняется только по ответу об остатках: без мигания формы
+        if (gen !== cr.gen) return;
+        if (b.connected === false) { cr.connected = false; cr.bal = []; cr.st = ""; return; }
+        cr.connected = true; cr.bal = b.balances || []; cr.st = ""; cr.err = "";
+      });
+    }).catch(function (e) {
+      if (gen !== cr.gen) return;
+      if (e && e.code === "unauthorized") { token(null); showSetup("Код не подошел"); return; }
+      var m = /Revolut X: (401|403)/.exec(e && e.message || "");
+      if (m) { cr.connected = false; cr.bal = []; cr.err = "Revolut не принял код · " + m[1]; } // ключ отозван или изменен — подключение заново
+      else if (srv || cr.connected) { cr.connected = true; cr.st = "не обновлено"; }
+      else if (!cr.pub) cr.err = explain(e); // первый вход без связи: ключа еще нет
+    }).then(function () { cr.busy = false; if (gen === cr.gen) crSave(); crRender(); });
+  }
+  function crConnect() {
+    var v = $("crCode").value.trim();
+    if (!v || cr.sending) return;
+    if (!crCodeOk(v)) { cr.err = "Код не подходит"; crRender(); return; }
+    var gen = ++cr.gen;
+    cr.sending = true; cr.err = ""; crRender();
+    api("crypto_connect", { api_key: v }, 40000).then(function (j) {
+      if (gen !== cr.gen) return;
+      if (j.connected) { cr.connected = true; cr.bal = j.balances || []; cr.st = ""; }
+      else cr.err = j.status ? "Revolut не принял код · " + j.status : "Revolut не ответил";
+    }, function (e) {
+      if (gen !== cr.gen) return;
+      if (e && e.code === "unauthorized") { token(null); showSetup("Код не подошел"); return; }
+      cr.err = e && e.code === "bad" ? "Код не подходит" : explain(e);
+    }).then(function () { cr.sending = false; if (gen === cr.gen) crSave(); crRender(); });
+  }
+  function crCopy() { // сначала способ, который срабатывает прямо в нажатии (iPhone), буфер браузера — запасной
+    if (!cr.pub) return;
+    var done = function () { cr.copied = true; crRender(); };
+    var t = document.createElement("textarea"), ok = false;
+    t.value = cr.pub; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+    document.body.appendChild(t); t.select(); t.setSelectionRange(0, t.value.length);
+    try { ok = document.execCommand("copy"); } catch (e) { /* не поддерживается */ }
+    document.body.removeChild(t);
+    if (ok) { done(); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cr.pub).then(done, function () { /* буфер недоступен */ });
+  }
+  function crOpen() { $("crYear").textContent = String(new Date().getFullYear()); cr.copied = false; crRender(); crLoad(); }
+  $("crCopy").addEventListener("click", crCopy);
+  $("crGo").addEventListener("click", crConnect);
+  $("crRefresh").addEventListener("click", function () { crLoad(); });
+  $("crCode").addEventListener("input", function () { if (cr.err) cr.err = ""; crRender(); });
+  $("crCode").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); crConnect(); } });
   // ---------- Dashboard (его слова 19–20.11.2026) ----------
   // Имена функций Expenses — ex*: в Bank есть свои sp* (разделение операции); в 174–190 одноименная spRender отсюда затирала
   // банковскую, и «Разделить» в Bank не рисовалось (исправлено 22.11.2026). Перед выкатом проверять, что имена функций не повторяются
@@ -3227,9 +3401,9 @@ button.txd-row:active { background: var(--chip); }
   }
   function ptrRefresh() {
     ptr.busy = true; ptr.ring.style.strokeDashoffset = ""; ptr.svg.style.transform = ""; el.ptr.classList.add("spin"); ptrDraw(56, true);
-    var inBank = document.body.classList.contains("tab-bank"), inAssets = document.body.classList.contains("tab-assets");
-    Promise.all([inBank ? bkLoad() : inAssets ? dbLoad() : refreshInit(), swUpdate()]).then(function (r) {
-      if (inBank || inAssets) { setTimeout(function () { ptrDraw(0, true); setTimeout(function () { el.ptr.classList.remove("spin"); ptr.busy = false; }, 350); }, 500); return; }
+    var inBank = document.body.classList.contains("tab-bank"), inAssets = document.body.classList.contains("tab-assets"), inCrypto = document.body.classList.contains("tab-crypto");
+    Promise.all([inBank ? bkLoad() : inAssets ? dbLoad() : inCrypto ? crLoad() : refreshInit(), swUpdate()]).then(function (r) {
+      if (inBank || inAssets || inCrypto) { setTimeout(function () { ptrDraw(0, true); setTimeout(function () { el.ptr.classList.remove("spin"); ptr.busy = false; }, 350); }, 500); return; }
       if (r[0] && state.queue.length) flushQueue();
       setTimeout(function () { ptrDraw(0, true); setTimeout(function () { el.ptr.classList.remove("spin"); ptr.busy = false; }, 350); }, 500);
     });
@@ -3264,7 +3438,7 @@ button.txd-row:active { background: var(--chip); }
     // новая версия встала (после «потянуть вниз» или следующего запуска): пустая форма — перезагрузка сразу, иначе подсказка
     navigator.serviceWorker.addEventListener("controllerchange", function () {
       if (!hadSw) { hadSw = true; return; }
-      if (el.amount.value || state.edit) setStatus("Есть новая версия — закрой и открой приложение", "warn"); else location.reload();
+      if (el.amount.value || state.edit || $("crCode").value || cr.sending) setStatus("Есть новая версия — закрой и открой приложение", "warn"); else location.reload();
     });
   }
 })();
