@@ -742,6 +742,8 @@ button.txd-row:active { background: var(--chip); }
 .count-body { display: flex; flex-direction: column; gap: 12px; padding: 4px 6px 6px; }
 .count-body p { margin: 0; color: var(--muted); font-size: calc(14 * var(--u)); }
 .count-body p.err { color: var(--minus); font-weight: 600; }
+.dt-fx { display: flex; justify-content: space-between; gap: 10px; padding: 2px 4px 0; font-size: calc(14 * var(--u)); color: var(--muted); } /* 228 — форма «+» в Debts: курс и сумма в валюте долга */
+.dt-fx span:last-child { color: var(--fg); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .seg-btn.on.neutral { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
 .count-sym { font-size: calc(24 * var(--u)); font-weight: 600; color: var(--muted); padding-right: 6px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; font-size: calc(14 * var(--u)); }
@@ -950,7 +952,7 @@ button.txd-row:active { background: var(--chip); }
     </div>
   </section>
   <section id="debtsPage" aria-label="Debts"> <!-- его слова 26.12.2026; 227 — раздел по принятому макету: кредитор, «Обзор / Операции» -->
-    <div class="cr-top"><div class="cr-brand">Debts</div><button class="cr-icon" id="dtExp" type="button" aria-label="Выгрузить операции" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
+    <div class="cr-top"><div class="cr-brand">Debts</div><button class="cr-icon" id="dtAdd" type="button" aria-label="Новая операция" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="cr-icon" id="dtExp" type="button" aria-label="Выгрузить операции" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
     <div class="cr-filters dt-one" id="dtFilters" hidden>
       <button class="cr-pill" id="dtWhoBtn" type="button"><span id="dtWho"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
@@ -1144,12 +1146,33 @@ button.txd-row:active { background: var(--chip); }
     </div>
   </div>
 </div>
+<div class="sheet" id="dtAddSheet" hidden> <!-- 228 — форма «+» раздела Debts по принятому макету (его слово 26.12.2026 «Да, строй») -->
+  <div class="sheet-back" id="dtAddBack"></div>
+  <div class="sheet-body" role="dialog" aria-label="Новая операция долга">
+    <div class="sheet-head"><span id="dtAddTitle"></span><button id="dtAddClose" type="button" aria-label="Закрыть">✕</button></div>
+    <div class="count-body">
+      <div class="dates" role="group" aria-label="Дата">
+        <button class="date-btn on" id="dtAddToday" type="button">Сегодня</button>
+        <button class="date-btn" id="dtAddYest" type="button">Вчера</button>
+        <label class="date-btn" id="dtAddOther"><span id="dtAddOtherText">Другая…</span><input id="dtAddDate" type="date" class="date-input" aria-label="Другая дата"></label>
+      </div>
+      <div class="seg" role="group" aria-label="Получено или возвращено"><button class="seg-btn plus on" id="dtAddIn" type="button">+ Получено</button><button class="seg-btn minus" id="dtAddOut" type="button">− Возвращено</button></div>
+      <div class="field">
+        <div class="amount-row"><span class="sign plus" id="dtAddSign">+</span><input id="dtAddAmount" class="amount" type="text" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done" aria-label="Сумма"><button class="cur" id="dtAddCur" type="button" aria-label="Валюта, касание переключает">EUR</button></div>
+        <div class="dt-fx" id="dtAddFx" hidden><span id="dtAddFxL"></span><span id="dtAddFxV"></span></div>
+        <div class="ferr" id="dtAddErr" hidden></div>
+      </div>
+      <div class="field"><div class="cwrap"><input id="dtAddNote" class="comment" type="text" placeholder="Комментарий" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Комментарий"></div></div>
+      <button class="save plus" id="dtAddSave" type="button" disabled>Записать</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "227"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var APP_VERSION = "228"; // совпадает с номером кэша в sw.js — видно в меню «…»
   var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
@@ -3440,7 +3463,7 @@ button.txd-row:active { background: var(--chip); }
   function dtYears(d) { return (Array.isArray(d.years) ? d.years : []).map(String).filter(function (y) { return /^\d{4}$/.test(y) && d.reps && d.reps[y]; }); }
   function dtAct(d) { var ys = dtYears(d); return dt.period && d.reps && d.reps[dt.period] ? dt.period : ys.length ? ys[0] : "all"; } // выбранный период, если он есть у этого долга; иначе последний год
   function dtSave() { if (token() && dt.data) ls("cash_debts", { data: dt.data, code: dt.code }); }
-  function dtReset() { dt.gen++; dt.busy = false; dt.data = null; dt.code = ""; dt.period = null; dt.ylast = ""; dt.tab = "overview"; dt.st = ""; dtRender(); } // на экране раздела цифр не остается
+  function dtReset() { dtAddShut(); dt.gen++; dt.busy = false; dt.data = null; dt.code = ""; dt.period = null; dt.ylast = ""; dt.tab = "overview"; dt.st = ""; dtRender(); } // на экране раздела цифр не остается
   function dtLineSvg(line, sym, now) { // now — период кончается сегодня: в конце линии точка // долг и «без процентов»: полоса между линиями — проценты
     var pts = (Array.isArray(line) ? line : []).map(function (p) { return Array.isArray(p) ? [Date.parse(crIso(p[0]) + "T00:00:00Z"), Number(p[1]), Number(p[2])] : [NaN, NaN, NaN]; }).filter(function (p) { return isFinite(p[0]) && isFinite(p[1]) && isFinite(p[2]); });
     var n = pts.length, W = 329, H = 142, T = 14, B = 20, hi = -Infinity, lo = Infinity, R, e, step = 0, top, bot, g = "", xl = "", k, f = function (q) { return q.toFixed(1); };
@@ -3540,7 +3563,7 @@ button.txd-row:active { background: var(--chip); }
   }
   function dtRender() {
     var D = dt.data, d = dtDebt(), has = !!(D && d && d.first && d.reps && d.reps.all), warn = $("dtWarn"), act, rep, isY, ys;
-    $("dtFilters").hidden = !d; $("dtTabs").hidden = !has; $("dtExp").hidden = !has; $("dtMsg").hidden = has;
+    $("dtFilters").hidden = !d; $("dtTabs").hidden = !has; $("dtExp").hidden = !has; $("dtAdd").hidden = !d; $("dtMsg").hidden = has;
     if (d) $("dtWho").textContent = String(d.name || d.code) + " · " + dtRate(d);
     if (!has) { DT_CARDS.forEach(function (id) { $(id).hidden = true; }); $("dtMsgText").textContent = dt.busy ? "Загружаю…" : dt.st || (d ? "операций нет" : "нет данных"); return; }
     act = dtAct(d); rep = d.reps[act]; isY = /^\d{4}$/.test(act); ys = dtYears(d);
@@ -3605,6 +3628,99 @@ button.txd-row:active { background: var(--chip); }
     if (d) crPickOpen("Кредитор", dtList().map(function (x) { return { v: String(x.code), t: String(x.name || x.code) + " · " + dtRate(x) }; }), String(d.code), function (v) { dt.code = v; dtSave(); dtRender(); });
   });
   $("dtExp").addEventListener("click", dtExport);
+  // ---------- Debts: форма «+» (228; его слово 26.12.2026 «Да, строй») ----------
+  // Лист по принятому макету: дата, получено / возвращено, сумма и валюта, комментарий. Пишет действие debt_add (только его кодом);
+  // ref — один ключ на открытие листа: повтор после сбоя связи второй операции не создаст. Валюта не как у долга — курс ЕЦБ на день
+  // операции (debt_quote, один запрос на дату и валюту); сумма в валюте долга считается здесь тем же выражением в целых числах, что на
+  // сервере, а курс уходит вместе с записью: у сервера другой — запись не делается, лист показывает новый. Под ключом уже лежит другая
+  // операция (ответ на прошлую запись потерялся, форму поправили) — сервер отвечает ref_used, лист просит проверить список. Без связи запись не
+  // откладывается (очереди нет): ошибка остается в листе. Пока идет запись, лист не закрывается.
+  var dtA = { s: null, qgen: 0 }; // s — открытая форма: {code, cur (валюта долга), ref, date, dir, tcur, q (курс: {key, fx, fx_date}), qerr, err, busy}
+  function dtAddKey(a) { return a.date + "|" + a.tcur; }
+  function dtAddConv(n, fx) { var p = Math.round(n * 100) * Math.round(fx * 1e6), r = p % 1e6; return ((p - r) / 1e6 + (r * 2 >= 1e6 ? 1 : 0)) / 100; } // как round(сумма × курс, 2) в базе
+  function dtAddShut() { dtA.s = null; dtA.qgen++; $("dtAddSheet").hidden = true; }
+  var DT_ADD_ERR = { date: "Дата не принята", amount: "Сумма не принята", currency: "Валюта не принята", note: "Комментарий не принят" };
+  function dtAddClose() { var a = dtA.s; if (a && a.busy) return; dtAddShut(); if (a && a.failed) dtLoad(); }
+  function dtAddRender() {
+    var a = dtA.s, t = todayStr(), y = todayStr(-1), other, n, fxOn, q, conv = null, inn;
+    if (!a) return;
+    other = a.date !== t && a.date !== y; inn = a.dir === "in"; n = parseAmount($("dtAddAmount").value); fxOn = a.tcur !== a.cur; q = fxOn && a.q && a.q.key === dtAddKey(a) ? a.q : null;
+    dateChip($("dtAddToday"), "Сегодня", t, a.date === t); dateChip($("dtAddYest"), "Вчера", y, a.date === y);
+    $("dtAddOtherText").textContent = other ? dmy(a.date) + "." + a.date.slice(0, 4) : "Другая…"; $("dtAddOther").classList.toggle("on", other);
+    $("dtAddDate").value = a.date; $("dtAddDate").max = t;
+    crOn($("dtAddIn"), inn); crOn($("dtAddOut"), !inn);
+    $("dtAddSign").textContent = inn ? "+" : "−"; $("dtAddSign").classList.toggle("plus", inn);
+    $("dtAddCur").textContent = a.tcur;
+    if (q && n) conv = dtAddConv(n, q.fx);
+    $("dtAddFx").hidden = !fxOn || (!q && !!a.qerr);
+    $("dtAddFxL").textContent = q ? "по курсу ЕЦБ " + dtNf4.format(q.fx) : "курс ЕЦБ…";
+    $("dtAddFxV").textContent = conv ? (inn ? "+" : "−") + nf.format(conv) + " " + dtSym(a.cur) : "";
+    var retry = !a.err && fxOn && !q && !!a.qerr, err = a.err || (retry ? a.qerr + " · повторить" : "") || (q && n && !conv ? "Сумма меньше цента" : "");
+    $("dtAddErr").hidden = !err; $("dtAddErr").textContent = err; $("dtAddErr").setAttribute("role", retry ? "button" : "alert"); // «· повторить» — касание строки запрашивает курс заново
+    $("dtAddSave").className = "save " + (inn ? "plus" : "minus"); $("dtAddSave").textContent = a.busy ? "Записываю…" : "Записать";
+    $("dtAddSave").disabled = !a.busy && (!n || (fxOn && (!q || !conv))); // во время записи кнопка не гаснет: «Записываю…» надо прочитать; второе нажатие отсекает busy
+  }
+  function dtAddQuote() { // курс нужен только когда валюта операции не как у долга; ответ на прежние дату и валюту отбрасывается
+    var a = dtA.s, key, g;
+    if (!a || a.tcur === a.cur || (a.q && a.q.key === dtAddKey(a))) { dtAddRender(); return; }
+    key = dtAddKey(a); g = ++dtA.qgen; a.qerr = ""; dtAddRender();
+    api("debt_quote", { debt: a.code, date: a.date, currency: a.tcur }).then(function (j) {
+      if (g !== dtA.qgen || dtA.s !== a) return;
+      if (j && j.same === false && Number(j.fx) > 0) a.q = { key: key, fx: Number(j.fx), fx_date: crIso(j.fx_date) }; else a.qerr = "Курс ЕЦБ недоступен";
+      dtAddRender();
+    }).catch(function (e) {
+      if (g !== dtA.qgen || dtA.s !== a) return;
+      if (e && e.code === "unauthorized") { dtAddShut(); token(null); showSetup("Код не подошел"); return; }
+      a.qerr = e && e.code === "server" && e.message === "rate" ? "Курс ЕЦБ недоступен" : explain(e); dtAddRender();
+    });
+  }
+  function dtAddSet(k, v) { var a = dtA.s; if (!a || a.busy) return; a[k] = v; a.err = ""; dtAddQuote(); }
+  function dtAddOpen() {
+    var d = dtDebt();
+    if (!d) return;
+    if (!token()) { showSetup(""); return; }
+    dtA.qgen++;
+    dtA.s = { code: String(d.code), cur: String(d.currency || ""), ref: uuid(), date: todayStr(), dir: "in", tcur: /^(EUR|USD)$/.test(String(d.currency)) ? String(d.currency) : "EUR", q: null, qerr: "", err: "", busy: false };
+    $("dtAddTitle").textContent = String(d.name || d.code) + " · новая операция";
+    $("dtAddAmount").value = ""; $("dtAddNote").value = "";
+    $("dtAddSheet").hidden = false; dtAddQuote();
+  }
+  function dtAddSave() {
+    var a = dtA.s, n, fxOn, q, gen = dt.gen, body;
+    if (!a || a.busy) return;
+    n = parseAmount($("dtAddAmount").value); fxOn = a.tcur !== a.cur; q = fxOn && a.q && a.q.key === dtAddKey(a) ? a.q : null;
+    if (!n || (fxOn && !q)) return;
+    body = { debt: a.code, date: a.date, dir: a.dir, amount: n.toFixed(2), currency: a.tcur, note: $("dtAddNote").value.trim(), ref: a.ref };
+    if (q) body.fx = q.fx;
+    a.busy = true; a.err = ""; dtAddRender();
+    api("debt_add", body).then(function (j) {
+      if (dtA.s === a) dtAddShut();
+      if (gen !== dt.gen) return;
+      if (j && Array.isArray(j.debts)) { dt.data = j; dt.st = ""; dtSave(); dtRender(); } else dtLoad(); // запись принята: экран — по ответу сервера
+    }).catch(function (e) {
+      if (dtA.s !== a) return;
+      a.busy = false;
+      if (e && e.code === "unauthorized") { dtAddShut(); token(null); showSetup("Код не подошел"); return; }
+      if (e && e.message === "rate_changed") { a.q = null; dtAddQuote(); a.err = "Курс обновился: проверь сумму"; dtAddRender(); return; }
+      if (e && e.message === "ref_used") { a.err = "Операция уже записана раньше: проверь список"; dtAddRender(); dtLoad(); return; } // прошлый запрос дошел, ответ потерялся
+      a.failed = true; // запись могла дойти без ответа: при закрытии листа раздел перечитывается
+      a.err = e && e.code === "server" && e.message === "rate" ? "Курс ЕЦБ недоступен" : e && e.code === "network" ? "Нет связи: нажми «Записать» еще раз" : e && e.code === "bad" && DT_ADD_ERR[e.message] ? DT_ADD_ERR[e.message] : explain(e); dtAddRender();
+    });
+  }
+  $("dtAdd").addEventListener("click", dtAddOpen);
+  $("dtAddBack").addEventListener("click", dtAddClose);
+  $("dtAddClose").addEventListener("click", dtAddClose);
+  $("dtAddToday").addEventListener("click", function () { dtAddSet("date", todayStr()); });
+  $("dtAddYest").addEventListener("click", function () { dtAddSet("date", todayStr(-1)); });
+  $("dtAddDate").addEventListener("change", function () { var v = $("dtAddDate").value; if (/^\d{4}-\d{2}-\d{2}$/.test(v) && v <= todayStr()) dtAddSet("date", v); else dtAddRender(); });
+  $("dtAddIn").addEventListener("click", function () { dtAddSet("dir", "in"); });
+  $("dtAddOut").addEventListener("click", function () { dtAddSet("dir", "out"); });
+  $("dtAddCur").addEventListener("click", function () { if (dtA.s) dtAddSet("tcur", dtA.s.tcur === "EUR" ? "USD" : "EUR"); });
+  $("dtAddAmount").addEventListener("input", function () { if (dtA.s) { dtA.s.err = ""; dtAddRender(); } });
+  $("dtAddAmount").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("dtAddAmount").blur(); } });
+  $("dtAddNote").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("dtAddNote").blur(); } });
+  $("dtAddSave").addEventListener("click", dtAddSave);
+  $("dtAddErr").addEventListener("click", function () { var a = dtA.s; if (a && !a.busy && !a.err && a.qerr && a.tcur !== a.cur) dtAddQuote(); });
   // ---------- Dashboard (его слова 19–20.11.2026) ----------
   // Имена функций Expenses — ex*: в Bank есть свои sp* (разделение операции); в 174–190 одноименная spRender отсюда затирала
   // банковскую, и «Разделить» в Bank не рисовалось (исправлено 22.11.2026). Перед выкатом проверять, что имена функций не повторяются
@@ -4112,6 +4228,7 @@ button.txd-row:active { background: var(--chip); }
   }
   sheetSwipe(el.sheet, null, sheetClose);
   sheetSwipe(el.countSheet, null, countClose);
+  sheetSwipe($("dtAddSheet"), null, dtAddClose);
   sheetSwipe(bel.sheet, ".tx-scroll", txClose);
   sheetSwipe(cm.sheet, null, cmClose);
   sheetSwipe(ml.sheet, ".ml-view", mlClose);
@@ -4120,7 +4237,7 @@ button.txd-row:active { background: var(--chip); }
   sheetSwipe($("bkCatSheet"), ".bk-cats", function () { $("bkCatSheet").hidden = true; });
   sheetSwipe(moreSheet, null, function () { moreSheet.hidden = true; });
   sheetSwipe(crPick.sheet, null, crPickClose);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (!crPick.sheet.hidden) { crPickClose(); return; } if (!ml.sheet.hidden) { mlClose(); return; } if (!cm.sheet.hidden) { cmClose(); return; } if (!el.sheet.hidden) sheetClose(); if (!el.countSheet.hidden) countClose(); if (!bel.sheet.hidden) txClose(); if (!bel.bankSheet.hidden) bel.bankSheet.hidden = true; } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (!$("dtAddSheet").hidden) { dtAddClose(); return; } if (!crPick.sheet.hidden) { crPickClose(); return; } if (!ml.sheet.hidden) { mlClose(); return; } if (!cm.sheet.hidden) { cmClose(); return; } if (!el.sheet.hidden) sheetClose(); if (!el.countSheet.hidden) countClose(); if (!bel.sheet.hidden) txClose(); if (!bel.bankSheet.hidden) bel.bankSheet.hidden = true; } });
   el.comment.addEventListener("input", renderTpl);
   el.btnClear.addEventListener("pointerdown", function (e) { e.preventDefault(); }); // не ронять клавиатуру, если она открыта
   el.btnClear.addEventListener("click", function () { el.comment.value = ""; renderTpl(); if (document.activeElement === el.comment) el.comment.focus(); });
