@@ -77,6 +77,19 @@ body.tab-assets .gear { visibility: hidden; }
 @media (prefers-color-scheme: dark) { #cryptoPage { --tile: #1D2329; } }
 body.tab-crypto .app > :not(#cryptoPage) { display: none !important; }
 body.tab-crypto #cryptoPage { display: flex; }
+/* Debts (его слово 26.12.2026 «Строить экран Debts»): раздел из «More» по принятому макету — кредитор, «Обзор / Операции», период; карточки и строки — общие с Crypto (.cr-*) */
+#debtsPage { display: none; flex-direction: column; gap: 12px; }
+body.tab-debts .app > :not(#debtsPage) { display: none !important; }
+body.tab-debts #debtsPage { display: flex; }
+#debtsPage .cr-up { color: var(--plus); } #debtsPage .cr-dn { color: var(--minus); } #debtsPage .cr-z { color: var(--muted); }
+.cr-filters.dt-one { grid-template-columns: 1fr; }
+.dt-sub { margin-top: 8px; font-size: calc(13.5 * var(--u)); color: var(--muted); font-variant-numeric: tabular-nums; }
+.dt-sub b { color: var(--fg); font-weight: 600; white-space: nowrap; }
+.dt-lg { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: calc(12.5 * var(--u)); color: var(--muted); }
+.dt-lg span { white-space: nowrap; }
+.dt-lg i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; }
+.dt-ava svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.dt-list { padding-top: 2px; }
 .cr-top { display: flex; align-items: center; gap: 10px; min-height: 36px; }
 .cr-brand { flex: 1; font-weight: 700; font-size: calc(20 * var(--u)); letter-spacing: -.01em; }
 .cr-icon { width: 36px; height: 36px; padding: 0; border-radius: 18px; border: 0; background: var(--chip); color: var(--fg); display: grid; place-items: center; }
@@ -936,6 +949,38 @@ button.txd-row:active { background: var(--chip); }
       <button class="cr-save" id="crGo" type="button" disabled>Подключить</button>
     </div>
   </section>
+  <section id="debtsPage" aria-label="Debts"> <!-- его слова 26.12.2026; 227 — раздел по принятому макету: кредитор, «Обзор / Операции» -->
+    <div class="cr-top"><div class="cr-brand">Debts</div><button class="cr-icon" id="dtExp" type="button" aria-label="Выгрузить операции" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
+    <div class="cr-filters dt-one" id="dtFilters" hidden>
+      <button class="cr-pill" id="dtWhoBtn" type="button"><span id="dtWho"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+    <div class="cr-seg cr-tabs" id="dtTabs" hidden><button type="button" data-tab="overview">Обзор</button><button type="button" data-tab="ops">Операции</button></div>
+    <div class="cr-card" id="dtMsg" hidden><div class="cr-none" id="dtMsgText"></div></div>
+    <div class="cr-card cr-warn" id="dtWarnCard" hidden><div class="cr-kv" id="dtWarn"></div></div>
+    <div class="cr-card" id="dtHero" hidden>
+      <div class="cr-h"><span>Долг на сегодня</span><b id="dtHeroD"></b></div>
+      <div class="cr-big" id="dtHeroV"></div>
+      <div class="dt-sub" id="dtHeroS"></div>
+      <div id="dtLine"></div>
+      <div class="cr-seg cr-per" id="dtPer"><button type="button" data-p="1m">1М</button><button type="button" data-p="3m">3М</button><button type="button" data-p="12m">12М</button><button type="button" data-p="y" id="dtPerY"></button><button type="button" data-p="all">Все</button></div>
+    </div>
+    <div class="cr-card" id="dtMove" hidden>
+      <div class="cr-h"><span>Движение долга</span><b id="dtMoveP"></b></div>
+      <div class="cr-pl" id="dtMoveK"></div>
+    </div>
+    <div class="cr-card" id="dtCost" hidden>
+      <div class="cr-h"><span>Результат · стоимость долга</span><b id="dtCostP"></b></div>
+      <div class="cr-big" id="dtCostV"></div>
+      <div id="dtCols"></div>
+      <div class="cr-kv" id="dtCostK"></div>
+    </div>
+    <div class="cr-card" id="dtSum" hidden>
+      <div class="cr-h"><span>Получено всего</span><b id="dtSumD"></b></div>
+      <div class="cr-big" id="dtSumV"></div>
+      <div class="cr-kv" id="dtSumK"></div>
+    </div>
+    <div class="cr-card dt-list" id="dtOps" hidden><div id="dtOpsBox"></div></div>
+  </section>
 </div>
 
 <nav class="tabbar" aria-label="Разделы"><div class="tabbar-in">
@@ -1104,7 +1149,7 @@ button.txd-row:active { background: var(--chip); }
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "226"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var APP_VERSION = "227"; // совпадает с номером кэша в sw.js — видно в меню «…»
   var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
@@ -1158,7 +1203,7 @@ button.txd-row:active { background: var(--chip); }
       ls("cash_code", tag);
     }
     ls("cash_token", v);
-    if (v === null) { ls("cash_recent", null); ls("cash_balance", null); ls("cash_months", null); state.recent = []; state.balance = {}; state.months = {}; ls("bank_cache", null); ls("cash_assets", null); ls("cash_spend", null); ls("cash_plan", null); ls("cash_crypto", null); if (typeof db !== "undefined" && db) { db.sp = null; db.pl = null; } if (typeof as !== "undefined" && as) as.data = null; if (typeof bk !== "undefined" && bk) { bk.data = null; bk.loaded = false; } if (typeof cr !== "undefined" && cr) crReset(); } // без кода — никаких чужих данных на экране и в памяти
+    if (v === null) { ls("cash_recent", null); ls("cash_balance", null); ls("cash_months", null); state.recent = []; state.balance = {}; state.months = {}; ls("bank_cache", null); ls("cash_assets", null); ls("cash_spend", null); ls("cash_plan", null); ls("cash_crypto", null); ls("cash_debts", null); if (typeof db !== "undefined" && db) { db.sp = null; db.pl = null; } if (typeof as !== "undefined" && as) as.data = null; if (typeof bk !== "undefined" && bk) { bk.data = null; bk.loaded = false; } if (typeof cr !== "undefined" && cr) crReset(); if (typeof dt !== "undefined" && dt) dtReset(); } // без кода — никаких чужих данных на экране и в памяти
   }
   (function fromLink() {
     var cur = ls("cash_token"); if (cur && !ls("cash_code")) ls("cash_code", cur.slice(0, 12)); // код, сохраненный прежней версией
@@ -1174,7 +1219,7 @@ button.txd-row:active { background: var(--chip); }
     else if (document.querySelector(".tab.on").getAttribute("data-tab") === "cash") $("section").textContent = SECTIONS.cash;
     renderTpl();
   }
-  function showSetup(msg) { if (!token() && document.body.classList.contains("tab-crypto")) showTab("cash"); /* в Crypto поля кода нет */ document.body.classList.toggle("locked", !token()); el.setup.hidden = false; el.setupMsg.textContent = msg || ""; el.tokenInput.focus(); }
+  function showSetup(msg) { if (!token() && (document.body.classList.contains("tab-crypto") || document.body.classList.contains("tab-debts"))) showTab("cash"); /* в Crypto и Debts поля кода нет */ document.body.classList.toggle("locked", !token()); el.setup.hidden = false; el.setupMsg.textContent = msg || ""; el.tokenInput.focus(); }
 
   // ---------- render ----------
   function setStatus(text, kind) { el.status.textContent = text || ""; el.status.className = "status" + (kind ? " " + kind : ""); }
@@ -2859,8 +2904,9 @@ button.txd-row:active { background: var(--chip); }
     var tabFor = MORE[t] ? "more" : t; // раздел из меню — подсвечен «More»
     Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (x) { var on = x.getAttribute("data-tab") === tabFor; x.classList.toggle("on", on); if (on) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
     Array.prototype.forEach.call(moreList.querySelectorAll("button"), function (x) { x.classList.toggle("on", x.getAttribute("data-tab") === t); });
-    document.body.classList.toggle("tab-other", t === "assets" || t === "debts"); // Assets и Debts — заглушки
+    document.body.classList.toggle("tab-other", t === "assets"); // Assets — заглушка
     document.body.classList.toggle("tab-crypto", t === "crypto");
+    document.body.classList.toggle("tab-debts", t === "debts");
     document.body.classList.toggle("tab-bank", t === "bank");
     document.body.classList.toggle("tab-assets", t === "dashboard"); // блок Cash and Bank живет в Dashboard (его слово 19.11.2026; класс и id — прежние, от Assets)
     bkUndoHide(); // ушел из раздела — решение остается и уйдет в базу
@@ -2869,6 +2915,7 @@ button.txd-row:active { background: var(--chip); }
     if (t === "bank") bankOpen();
     if (t === "dashboard") dbShow();
     if (t === "crypto") crOpen();
+    if (t === "debts") dtOpen();
   }
   // ---------- Crypto (его слова 25.12.2026) ----------
   // 222 — подключение Revolut X: пару ключей создает функция cash (crypto_init) и отдает только открытый ключ, его копируют
@@ -3371,6 +3418,193 @@ button.txd-row:active { background: var(--chip); }
     crPickOpen("Кто", [{ v: "me", t: "Ярослав" }, { v: "nastia", t: "Настя" }], cr.who, function (v) { cr.who = v; crRender(); if (v === "me") crLoad(); });
   });
   $("crSrcBtn").addEventListener("click", function () { crPickOpen("Источник", [{ v: "revx", t: "Revolut X" }], "revx", function () { /* источник один */ }); });
+  // ---------- Debts (его слова 26.12.2026) ----------
+  // 227 — раздел по принятому макету (его «Строить экран Debts»): долги под проценты, кредитор сверху, вкладки «Обзор /
+  // Операции», период 1М / 3М / 12М / год / Все. Считает сервер (действие debts функции cash): один ответ несет все долги и
+  // все периоды — кредитор и период переключаются без запроса. При открытии: цифры из памяти телефона сразу, затем свежий
+  // ответ. Проценты прибавляются к долгу каждый день: долг = «без процентов» (получено − возвращено) + проценты. Суммы —
+  // в валюте долга. Операции из приложения не вносятся. Подсказок нет.
+  var dt = { busy: false, gen: 0, data: null, code: "", period: null, ylast: "", tab: "overview", st: "" }; // period null — период по умолчанию (текущий год)
+  (function () { var c = ls("cash_debts"); if (c && typeof c === "object" && c.data && Array.isArray(c.data.debts)) { dt.data = c.data; dt.code = String(c.code || ""); } })();
+  var DT_CARDS = ["dtWarnCard", "dtHero", "dtMove", "dtCost", "dtSum", "dtOps"];
+  var DT_ARR = { "in": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>', out: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' };
+  var dtNf4 = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 4, maximumFractionDigits: 6 });
+  function dtSym(c) { c = String(c || ""); return c === "EUR" ? "€" : c === "USD" ? "$" : /^[A-Z]{3}$/.test(c) ? c : ""; } // только код из трех букв: знак валюты попадает в разметку графика
+  function dtRu(v) { v = crIso(v); return v ? v.slice(8, 10) + "." + v.slice(5, 7) + "." + v.slice(0, 4) : ""; }
+  function dtNum(n) { n = Number(n) || 0; return (n < -0.005 ? "−" : "") + nf.format(Math.abs(n)); }
+  function dtInt(n) { n = Number(n) || 0; return (n < -0.5 ? "−" : "") + crNf0.format(Math.abs(n)); }
+  function dtRate(d) { return String(Math.round((Number(d.rate) || 0) * 10000) / 100).replace(".", ",") + " % годовых"; }
+  function dtList() { return dt.data && Array.isArray(dt.data.debts) ? dt.data.debts.filter(function (d) { return d && typeof d === "object" && d.code; }) : []; }
+  function dtDebt() { var l = dtList(), i; for (i = 0; i < l.length; i++) if (String(l[i].code) === dt.code) return l[i]; return l[0] || null; }
+  function dtOpList(d) { return (Array.isArray(d.ops) ? d.ops : []).filter(function (o) { return o && typeof o === "object"; }); }
+  function dtYears(d) { return (Array.isArray(d.years) ? d.years : []).map(String).filter(function (y) { return /^\d{4}$/.test(y) && d.reps && d.reps[y]; }); }
+  function dtAct(d) { var ys = dtYears(d); return dt.period && d.reps && d.reps[dt.period] ? dt.period : ys.length ? ys[0] : "all"; } // выбранный период, если он есть у этого долга; иначе последний год
+  function dtSave() { if (token() && dt.data) ls("cash_debts", { data: dt.data, code: dt.code }); }
+  function dtReset() { dt.gen++; dt.busy = false; dt.data = null; dt.code = ""; dt.period = null; dt.ylast = ""; dt.tab = "overview"; dt.st = ""; dtRender(); } // на экране раздела цифр не остается
+  function dtLineSvg(line, sym, now) { // now — период кончается сегодня: в конце линии точка // долг и «без процентов»: полоса между линиями — проценты
+    var pts = (Array.isArray(line) ? line : []).map(function (p) { return Array.isArray(p) ? [Date.parse(crIso(p[0]) + "T00:00:00Z"), Number(p[1]), Number(p[2])] : [NaN, NaN, NaN]; }).filter(function (p) { return isFinite(p[0]) && isFinite(p[1]) && isFinite(p[2]); });
+    var n = pts.length, W = 329, H = 142, T = 14, B = 20, hi = -Infinity, lo = Infinity, R, e, step = 0, top, bot, g = "", xl = "", k, f = function (q) { return q.toFixed(1); };
+    if (n > 2 && pts[0][1] === 0 && pts[0][2] === 0 && pts[1][1] > 0) { pts.shift(); n--; } // «все время»: нулевой день перед первой суммой не рисуется — иначе шкала идет от нуля
+    if (n < 2 || !(pts[n - 1][0] > pts[0][0])) return "";
+    pts.forEach(function (p) { hi = Math.max(hi, p[1], p[2]); lo = Math.min(lo, p[1], p[2]); });
+    R = hi - lo; if (!(R >= 0.005)) R = Math.abs(hi) || 1; // ровная линия — шкала вокруг нее
+    top = hi + R * 0.08; bot = lo - R * 0.08; if (lo >= 0 && bot < 0) bot = 0;
+    e = Math.pow(10, Math.floor(Math.log(top - bot) / Math.LN10)); [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10].some(function (m) { step = m * e; return (top - bot) / step <= 4.5; }); // не больше четырех линий сетки
+    var t0 = pts[0][0], t1 = pts[n - 1][0], X = function (t) { return (t - t0) / (t1 - t0) * W; }, Y = function (v) { return T + (top - v) / (top - bot) * (H - T - B); };
+    var tot = "", pr = "", back = "", last = pts[n - 1];
+    pts.forEach(function (p, i) { tot += (i ? "L" : "M") + f(X(p[0])) + " " + f(Y(p[1])); pr += (i ? "L" : "M") + f(X(p[0])) + " " + f(Y(p[2])); });
+    for (k = n - 1; k >= 0; k--) back += "L" + f(X(pts[k][0])) + " " + f(Y(pts[k][2]));
+    var at = function (t, c) { var i = 1; while (i < n - 1 && pts[i][0] < t) i++; var a = pts[i - 1], b = pts[i]; return b[0] > a[0] ? a[c] + (b[c] - a[c]) * Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))) : b[c]; };
+    var under = function (v, lab, right) { // отрезки обеих линий не должны пересекать полосу подписи: слева или (right) у правого края
+      var y = Y(v), wd = (t1 - t0) * (lab.length * 6.5 + 8) / W, ta = right ? t1 - wd : t0, tw = right ? t1 : t0 + wd, ts = [], i, c, a, b;
+      for (i = 0; i <= 12; i++) ts.push(ta + (tw - ta) * i / 12);
+      pts.forEach(function (p) { if (p[0] > ta && p[0] < tw) ts.push(p[0]); });
+      ts.sort(function (x, z) { return x - z; });
+      for (c = 1; c <= 2; c++) for (i = 0; i < ts.length; i++) { b = Y(at(ts[i], c)); a = i ? Y(at(ts[i - 1], c)) : b; if (Math.min(a, b) < y + 2 && Math.max(a, b) > y - 18) return true; }
+      return false;
+    }; // линия проходит по подписи шкалы — подпись не рисуется
+    var ks = [], free = function (right) { return ks.every(function (q) { return !under(q * step, dtInt(q * step), right); }); }, side; // подписи шкалы — с одной стороны: слева, если линия их там не задевает, иначе справа
+    if (step > 0) for (k = Math.ceil(bot / step + 1e-9); k <= Math.floor(top / step - 1e-9); k++) ks.push(k);
+    side = free(false) ? "l" : free(true) ? "r" : "";
+    ks.forEach(function (q) {
+      var lab = dtInt(q * step), y = Y(q * step), r = side === "r" || (!side && under(q * step, lab, false));
+      g += '<line x1="0" x2="' + W + '" y1="' + f(y) + '" y2="' + f(y) + '" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 4"/>' + (!side && r && under(q * step, lab, true) ? "" : '<text x="' + (r ? W : 0) + '"' + (r ? ' text-anchor="end"' : "") + ' y="' + f(y - 4) + '">' + lab + "</text>");
+    });
+    var long = t1 - t0 > 100 * 86400000, yrs = new Date(t0).getUTCFullYear() !== new Date(t1).getUTCFullYear();
+    [0, 1, 2, 3].forEach(function (i) {
+      var d = new Date(t0 + Math.round((t1 - t0) / 86400000 * i / 3) * 86400000), lab = long ? CR_MON[d.getUTCMonth()] + (yrs ? " " + String(d.getUTCFullYear()).slice(2) : "") : d.getUTCDate() + " " + CR_MON[d.getUTCMonth()];
+      xl += '<text x="' + f(W * i / 3) + '" y="' + (H - 4) + '" text-anchor="' + (i === 0 ? "start" : i === 3 ? "end" : "middle") + '">' + lab + "</text>";
+    });
+    return '<svg class="cr-chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Долг за период: с ' + dtNum(pts[0][1]) + " до " + dtNum(last[1]) + " " + sym + '">' + g +
+      '<path d="' + tot + back + 'Z" fill="var(--minus)" opacity=".22"/>' +
+      '<path d="' + pr + '" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-linejoin="round"/>' +
+      '<path d="' + tot + '" fill="none" stroke="var(--fg)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      (now ? '<circle cx="' + f(X(last[0])) + '" cy="' + f(Y(last[1])) + '" r="4.5" fill="var(--fg)" stroke="var(--surface)" stroke-width="2"/>' : "") + xl + "</svg>" +
+      '<div class="dt-lg"><span><i style="background:var(--fg)"></i>долг</span><span><i style="background:var(--muted)"></i>без процентов</span><span><i style="background:var(--minus);opacity:.45"></i>проценты</span></div>';
+  }
+  function dtColsSvg(months, part, part0) { // начисленные проценты по месяцам: столбцы от нуля; part — последний месяц еще идет, part0 — первый начат не с первого числа
+    var m = (Array.isArray(months) ? months : []).map(function (x) { var ym = String(x && x.ym || ""); return { ym: /^\d{4}-\d{2}$/.test(ym) ? ym : "", v: Number(x && x.v) || 0 }; }), n = m.length;
+    if (!n) return "";
+    var W = 329, H = 132, B = 18, PT = 18, mx = 0, iMax = -1, out = "", L = "ЯФМАМИИАСОНД", ph = H - B - PT, y0 = PT + ph, slot = W / n, cw = Math.min(24, Math.max(3, slot * 0.62)), dup = {}, f = function (q) { return q.toFixed(1); };
+    m.forEach(function (x, i) { var k = x.ym.slice(5, 7); dup[k] = (dup[k] || 0) + 1; if (x.v > mx) { mx = x.v; iMax = i; } });
+    m.forEach(function (x, i) {
+      var c = slot * i + slot / 2, x0 = c - cw / 2, h = x.v >= 0.005 && mx > 0 ? Math.max(2, x.v / mx * ph) : 0, r = Math.min(4, h, cw / 2), mi = Number(x.ym.slice(5, 7)) - 1;
+      var anchor = c < 30 ? "start" : c > W - 30 ? "end" : "middle", tx = anchor === "start" ? x0 : anchor === "end" ? x0 + cw : c;
+      if (h) out += '<path d="M' + f(x0) + " " + f(y0) + "v" + f(-(h - r)) + "a" + f(r) + " " + f(r) + " 0 0 1 " + f(r) + " " + f(-r) + "h" + f(cw - 2 * r) + "a" + f(r) + " " + f(r) + " 0 0 1 " + f(r) + " " + f(r) + "v" + f(h - r) + 'z" fill="var(--minus)"' + ((part && i === n - 1) || (part0 && i === 0) ? ' opacity=".55"' : "") + "/>";
+      else out += '<rect x="' + f(x0) + '" y="' + f(y0 - 1) + '" width="' + f(cw) + '" height="2" fill="var(--line)"/>';
+      if (h && (i === iMax || (i === 0 && n <= 14 && iMax * slot >= 48))) out += '<text class="v" text-anchor="' + anchor + '" x="' + f(tx) + '" y="' + f(y0 - h - 5) + '">' + dtInt(x.v) + "</text>"; // подписаны наибольший и первый
+      if (mi >= 0 && mi < 12 && n <= 14) out += '<text text-anchor="middle" x="' + f(c) + '" y="' + (H - 3) + '">' + (n <= 6 ? CR_MON[mi] : L.charAt(mi)) + (dup[x.ym.slice(5, 7)] > 1 ? "’" + x.ym.slice(2, 4) : "") + "</text>";
+      else if (mi === 0 && n > 14) out += '<text text-anchor="' + (c < 16 ? "start" : "middle") + '" x="' + f(c < 16 ? x0 : c) + '" y="' + (H - 3) + '">' + x.ym.slice(0, 4) + "</text>"; // длинный период — только годы
+    });
+    return '<svg class="cr-chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Начисленные проценты по месяцам">' + out + '<line x1="0" x2="' + W + '" y1="' + f(y0) + '" y2="' + f(y0) + '" stroke="var(--muted)" stroke-width="1" opacity=".55"/></svg>';
+  }
+  function dtOverview(D, d, rep) {
+    var sym = dtSym(d.currency), s = $("dtHeroS"), k = $("dtMoveK"), c = $("dtCostK"), acc = Number(rep.accrued) || 0, to = crIso(rep.to), part;
+    $("dtHeroD").textContent = dtRu(D.today);
+    $("dtHeroV").textContent = dtNum(d.balance) + " " + sym;
+    s.textContent = ""; s.appendChild(document.createTextNode("без процентов ")); s.appendChild(node("b", "", dtNum(d.net))); s.appendChild(document.createTextNode(" · проценты ")); s.appendChild(node("b", "", dtNum(d.interest)));
+    $("dtLine").innerHTML = dtLineSvg(rep.line, sym, to === crIso(D.today));
+    $("dtMoveP").textContent = crSpan(rep);
+    k.textContent = "";
+    crPl(k, "Долг на начало " + dtRu(rep.from), dtNum(rep.start));
+    crPl(k, "Получено", crSg(rep.got));
+    crPl(k, "Возвращено и снято", crSg(-(Number(rep.back) || 0)));
+    crPl(k, "Начислено процентов", crSg(acc));
+    crPl(k, "Долг на " + dtRu(rep.to), dtNum(rep.end), "t net");
+    $("dtCostP").textContent = crPerName(rep.id);
+    $("dtCostV").textContent = crSg(-acc) + " " + sym; $("dtCostV").className = "cr-big" + (acc >= 0.005 ? " cr-dn" : "");
+    part = to === crIso(D.today) && to !== new Date(Date.UTC(Number(to.slice(0, 4)), Number(to.slice(5, 7)), 0)).toISOString().slice(0, 10);
+    $("dtCols").innerHTML = dtColsSvg(rep.months, part, crIso(rep.from).slice(8, 10) !== "01");
+    c.textContent = "";
+    crKv(c, "Начислено за все время", dtNum(d.interest) + " " + sym);
+    crKv(c, "Набегает в день", dtNum(d.per_day) + " " + sym);
+  }
+  function dtOpsTab(d) {
+    var sym = dtSym(d.currency), box = $("dtOpsBox"), k = $("dtSumK"), year = "", rows = null;
+    $("dtSumD").textContent = "с " + dtRu(d.first); $("dtSumV").textContent = dtNum(d.received) + " " + sym;
+    k.textContent = "";
+    crKv(k, "Возвращено и снято", dtNum(d.repaid) + " " + sym);
+    crKv(k, "Начислено процентов", dtNum(d.interest) + " " + sym);
+    crKv(k, "Долг на сегодня", dtNum(d.balance) + " " + sym);
+    box.textContent = "";
+    dtOpList(d).slice().reverse().forEach(function (o) { // новые сверху, по годам
+      var y = crIso(o.date).slice(0, 4), inn = Number(o.amount) > 0, r = node("div", "cr-row"), a = node("div", "cr-ava dt-ava"), m = node("div", "cr-m");
+      if (y !== year || !rows) { year = y; box.appendChild(node("div", "cr-day", y)); rows = node("div", "cr-rows"); box.appendChild(rows); }
+      a.innerHTML = DT_ARR[inn ? "in" : "out"];
+      r.appendChild(a); r.appendChild(node("div", "cr-n", String(o.note || "") || (inn ? "Получено" : "Возвращено"))); r.appendChild(node("div", "cr-a", crSg(o.amount) + " " + sym));
+      m.appendChild(node("span", "", dtRu(o.date))); m.appendChild(node("span", "", "долг " + dtNum(o.after))); r.appendChild(m);
+      if (o.cur) crNw(r, crSg(o.orig) + " " + dtSym(o.cur), "по курсу " + dtNf4.format(Number(o.fx) || 0)); // операция в другой валюте: исходная сумма и курс
+      if (Number(o.acc) >= 0.005) crNw(r, "проценты с прошлой операции", dtNum(o.acc));
+      rows.appendChild(r);
+    });
+  }
+  function dtRender() {
+    var D = dt.data, d = dtDebt(), has = !!(D && d && d.first && d.reps && d.reps.all), warn = $("dtWarn"), act, rep, isY, ys;
+    $("dtFilters").hidden = !d; $("dtTabs").hidden = !has; $("dtExp").hidden = !has; $("dtMsg").hidden = has;
+    if (d) $("dtWho").textContent = String(d.name || d.code) + " · " + dtRate(d);
+    if (!has) { DT_CARDS.forEach(function (id) { $(id).hidden = true; }); $("dtMsgText").textContent = dt.busy ? "Загружаю…" : dt.st || (d ? "операций нет" : "нет данных"); return; }
+    act = dtAct(d); rep = d.reps[act]; isY = /^\d{4}$/.test(act); ys = dtYears(d);
+    Array.prototype.forEach.call($("dtTabs").children, function (b) { crOn(b, b.getAttribute("data-tab") === dt.tab); });
+    Array.prototype.forEach.call($("dtPer").children, function (b) { var k = b.getAttribute("data-p"); crOn(b, k === "y" ? isY : k === act); });
+    $("dtPerY").textContent = (isY ? act : ys.indexOf(dt.ylast) >= 0 ? dt.ylast : ys[0] || crDef()) + (ys.length > 1 ? " ▾" : "");
+    warn.textContent = ""; // желтые строки — только когда что-то не так
+    if (dt.st) crKv(warn, "Не обновлено", "данные на " + dtRu(D.today), "w");
+    if (d.drift) crKv(warn, "Расчет не сходится с базой", "", "w");
+    $("dtWarnCard").hidden = !warn.children.length;
+    ["dtHero", "dtMove", "dtCost"].forEach(function (id) { $(id).hidden = dt.tab !== "overview"; });
+    ["dtSum", "dtOps"].forEach(function (id) { $(id).hidden = dt.tab !== "ops"; });
+    if (dt.tab === "overview") dtOverview(D, d, rep); else dtOpsTab(d);
+  }
+  function dtLoad() {
+    if (dt.busy) return Promise.resolve();
+    var gen = dt.gen;
+    dt.busy = true; dtRender();
+    return api("debts").then(function (j) {
+      if (gen !== dt.gen) return;
+      if (j && Array.isArray(j.debts)) { dt.data = j; dt.st = ""; dtSave(); } else dt.st = dt.data ? "не обновлено" : "нет данных";
+    }).catch(function (e) {
+      if (gen !== dt.gen) return;
+      if (e && e.code === "unauthorized") { token(null); showSetup("Код не подошел"); return; }
+      dt.st = dt.data ? "не обновлено" : explain(e); // на экране остаются цифры из памяти
+    }).then(function () { if (gen === dt.gen) { dt.busy = false; dtRender(); } });
+  }
+  function dtOpen() { dtRender(); dtLoad(); }
+  function dtCsv(d) { // все операции долга, старые первыми; суммы — в валюте долга
+    var cur = String(d.currency || ""), out = [["Date", "Description", "Amount " + cur, "Original amount", "Original currency", "FX rate", "FX date", "Interest since previous " + cur, "Balance after " + cur].map(crCsvText).join(";")];
+    dtOpList(d).forEach(function (o) {
+      out.push([crIso(o.date), crCsvText(o.note), crCsvNum(o.amount, 2), o.cur ? crCsvNum(o.orig, 2) : "", o.cur ? crCsvText(o.cur) : "", o.cur && isFinite(Number(o.fx)) ? String(Number(o.fx)).replace(".", ",") : "", o.cur ? crIso(o.fx_date) : "", crCsvNum(o.acc, 2), crCsvNum(o.after, 2)].join(";"));
+    });
+    return out.join("\r\n") + "\r\n";
+  }
+  function dtExport() { // файл операций: на телефоне — лист «Поделиться», иначе — загрузка
+    var d = dtDebt();
+    if (!d || !dtOpList(d).length) return;
+    var name = "debts-" + String(d.code).replace(/[^0-9a-z]/gi, "").toLowerCase() + ".csv", blob = new Blob([String.fromCharCode(0xFEFF) + dtCsv(d)], { type: "text/csv;charset=utf-8" }), file = null;
+    var save = function () {
+      var a = document.createElement("a"), u = URL.createObjectURL(blob);
+      a.href = u; a.download = name; a.style.display = "none"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+    };
+    try { file = new File([blob], name, { type: "text/csv" }); } catch (e) { file = null; }
+    try { if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: name }).catch(function (e) { if (!e || e.name !== "AbortError") save(); }); return; } } catch (e) { /* поделиться нельзя — загрузка */ }
+    save();
+  }
+  Array.prototype.forEach.call($("dtTabs").children, function (b) { b.addEventListener("click", function () { dt.tab = b.getAttribute("data-tab"); dtRender(); }); });
+  Array.prototype.forEach.call($("dtPer").children, function (b) {
+    b.addEventListener("click", function () {
+      var k = b.getAttribute("data-p"), d = dtDebt(), ys, act;
+      if (!d) return;
+      if (k !== "y") { dt.period = k; dtRender(); return; }
+      ys = dtYears(d); act = dtAct(d);
+      if (ys.length > 1) crPickOpen("Год", ys.map(function (y) { return { v: y, t: y }; }), /^\d{4}$/.test(act) ? act : null, function (v) { dt.ylast = v; dt.period = v; dtRender(); }); // несколько годов — выбор листом
+      else if (ys.length) { dt.period = ys[0]; dtRender(); }
+    });
+  });
+  $("dtWhoBtn").addEventListener("click", function () {
+    var d = dtDebt();
+    if (d) crPickOpen("Кредитор", dtList().map(function (x) { return { v: String(x.code), t: String(x.name || x.code) + " · " + dtRate(x) }; }), String(d.code), function (v) { dt.code = v; dtSave(); dtRender(); });
+  });
+  $("dtExp").addEventListener("click", dtExport);
   // ---------- Dashboard (его слова 19–20.11.2026) ----------
   // Имена функций Expenses — ex*: в Bank есть свои sp* (разделение операции); в 174–190 одноименная spRender отсюда затирала
   // банковскую, и «Разделить» в Bank не рисовалось (исправлено 22.11.2026). Перед выкатом проверять, что имена функций не повторяются
@@ -3924,9 +4158,9 @@ button.txd-row:active { background: var(--chip); }
   }
   function ptrRefresh() {
     ptr.busy = true; ptr.ring.style.strokeDashoffset = ""; ptr.svg.style.transform = ""; el.ptr.classList.add("spin"); ptrDraw(56, true);
-    var inBank = document.body.classList.contains("tab-bank"), inAssets = document.body.classList.contains("tab-assets"), inCrypto = document.body.classList.contains("tab-crypto");
-    Promise.all([inBank ? bkLoad() : inAssets ? dbLoad() : inCrypto ? crLoad(true) : refreshInit(), swUpdate()]).then(function (r) {
-      if (inBank || inAssets || inCrypto) { setTimeout(function () { ptrDraw(0, true); setTimeout(function () { el.ptr.classList.remove("spin"); ptr.busy = false; }, 350); }, 500); return; }
+    var inBank = document.body.classList.contains("tab-bank"), inAssets = document.body.classList.contains("tab-assets"), inCrypto = document.body.classList.contains("tab-crypto"), inDebts = document.body.classList.contains("tab-debts");
+    Promise.all([inBank ? bkLoad() : inAssets ? dbLoad() : inCrypto ? crLoad(true) : inDebts ? dtLoad() : refreshInit(), swUpdate()]).then(function (r) {
+      if (inBank || inAssets || inCrypto || inDebts) { setTimeout(function () { ptrDraw(0, true); setTimeout(function () { el.ptr.classList.remove("spin"); ptr.busy = false; }, 350); }, 500); return; }
       if (r[0] && state.queue.length) flushQueue();
       setTimeout(function () { ptrDraw(0, true); setTimeout(function () { el.ptr.classList.remove("spin"); ptr.busy = false; }, 350); }, 500);
     });
