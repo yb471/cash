@@ -271,7 +271,7 @@ body.tab-debts #debtsPage { display: flex; }
 .db-cat .ch .pl { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed color-mix(in srgb, var(--fg) 35%, transparent); }
 .db-cat .ax { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 6px; margin-top: 5px; } .db-cat .ax span { text-align: center; font-size: calc(11 * var(--u)); color: var(--muted); }
 .db-cat .r { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: calc(15 * var(--u)); } .db-cat h4 + .r { border-top: 0; padding-top: 2px; }
-.db-cat .r > span { display: flex; align-items: baseline; min-width: 0; } .db-cat .r > span .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .db-cat .r > span small { flex: none; color: var(--muted); font-size: calc(12.5 * var(--u)); margin-left: 8px; } .db-cat .r b { font-weight: 600; white-space: nowrap; } .db-cat .r b small { color: var(--muted); font-weight: 400; font-size: calc(12.5 * var(--u)); margin-left: 6px; }
+.db-cat .r > span { display: flex; align-items: baseline; min-width: 0; } .db-cat .r > span .t { min-width: 0; overflow-wrap: anywhere; } .db-cat .r > span small { flex: none; color: var(--muted); font-size: calc(12.5 * var(--u)); margin-left: 8px; } .db-cat .r b { font-weight: 600; white-space: nowrap; } .db-cat .r b small { color: var(--muted); font-weight: 400; font-size: calc(12.5 * var(--u)); margin-left: 6px; }
 .db-cat .db-one { width: 100%; margin: 14px 0 0; }
 .db-cat .go { margin-top: 16px; width: 100%; height: 46px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--fg); font: inherit; font-weight: 600; font-size: calc(15 * var(--u)); }
 .db-unc { padding: 2px 16px calc(18px + env(safe-area-inset-bottom, 0px)); max-height: 72vh; overflow-y: auto; -webkit-overflow-scrolling: touch; font-variant-numeric: tabular-nums; }
@@ -279,7 +279,7 @@ body.tab-debts #debtsPage { display: flex; }
 .db-unc .r { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: calc(15 * var(--u)); } .db-unc h4 + .r { border-top: 0; }
 .db-unc .r > span { min-width: 0; } .db-unc .r > span small { color: var(--muted); font-size: calc(12.5 * var(--u)); margin-left: 8px; } .db-unc .r b { font-weight: 600; white-space: nowrap; text-align: right; } .db-unc .r b small { display: block; color: var(--muted); font-weight: 400; font-size: calc(12 * var(--u)); }
 .db-unc .go { margin-top: 16px; width: 100%; height: 48px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; font-size: calc(16 * var(--u)); }
-.db-exp .nm { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.db-exp .nm { font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
 .db-exp .am { display: block; font-weight: 600; letter-spacing: -.1px; }
 .db-exp .ln { grid-column: 2 / -1; display: flex; align-items: center; gap: 10px; min-width: 0; } /* полоса — до «из <план>»; колонка плана одной ширины, полосы ровные */
 .db-exp .ln .db-bar { flex: 1; }
@@ -556,6 +556,7 @@ body.locked .bk-undo { display: none; }
 .sp-amt.bad .v { color: var(--minus); }
 .sp-part .tx-tile { min-height: 54px; }
 .sp-part .tx-tile.empty { justify-content: center; color: var(--accent); font-weight: 600; }
+.sp-part .tx-tile .nm { display: block; overflow: visible; -webkit-line-clamp: unset; line-clamp: unset; }
 .sp-part .tx-tile .nm small { display: block; color: var(--muted); font-size: calc(12 * var(--u)); font-weight: 500; }
 .sp-x { position: relative; align-self: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--chip); color: var(--muted); font-size: 14px; }
 .sp-x::before { content: ""; position: absolute; inset: -4px; }
@@ -632,6 +633,7 @@ button.txd-row:active { background: var(--chip); }
 .catwrap.shake { animation: shake .3s linear; }
 @keyframes shake { 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
 .catsel { width: 100%; height: 50px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 0 40px 0 12px; font-size: calc(16 * var(--u)); appearance: none; -webkit-appearance: none; color: var(--muted); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#cat { height: auto; min-height: 50px; padding-top: 6px; padding-bottom: 6px; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; } /* длинная категория с подкатегорией видна целиком, в две строки */
 .catsel.set { color: var(--fg); font-weight: 600; }
 .sheet { position: fixed; inset: 0; z-index: 10; }
 .sheet-back { position: absolute; inset: 0; background: rgba(0,0,0,.38); animation: fadein .2s ease-out; }
@@ -709,7 +711,7 @@ button.txd-row:active { background: var(--chip); }
 .recent-list .d { color: var(--muted); font-variant-numeric: tabular-nums; }
 .recent-list .c { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .recent-list .c span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.recent-list .c span:first-child { font-weight: 500; } /* заголовок строки — как в Bank */
+.recent-list .c span:first-child { font-weight: 500; white-space: normal; overflow-wrap: anywhere; } /* заголовок строки — как в Bank */
 .recent-list .c .sub { color: var(--muted); font-size: calc(13 * var(--u)); }
 .recent-list .a { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
 .recent-list .a.minus { color: var(--minus); }
@@ -1168,7 +1170,7 @@ button.txd-row:active { background: var(--chip); }
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "231"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var APP_VERSION = "232"; // совпадает с номером кэша в sw.js — видно в меню «…»
   var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
@@ -1262,6 +1264,12 @@ button.txd-row:active { background: var(--chip); }
     state.cat = c; state.sub = sub || null; markErr("cat", false); sheetClose(); renderCats();
   }
   // список категорий — свой лист снизу во всю ширину (системное меню iOS узкое, его слово 27.10.2026)
+  // раскрытые подкатегории не остаются за краем листа: докрутить до последней, но заголовок группы не увести выше края
+  function catReveal(sc, head, last, pad) {
+    if (!sc || !head || !last) return;
+    var s = sc.getBoundingClientRect(), d = Math.min(head.getBoundingClientRect().top - s.top - (pad || 0), last.getBoundingClientRect().bottom - s.bottom + 8);
+    if (d > 0) sc.scrollTop += d;
+  }
   function sheetOpen(keep) { // keep — перерисовка при раскрытии подкатегорий: та же прокрутка
     if (!state.cats.length) return;
     if (!keep) state.openCat = cashSubs(state.cat).length ? state.cat : null;
@@ -1288,12 +1296,13 @@ button.txd-row:active { background: var(--chip); }
     el.amount.blur(); el.comment.blur();
     el.sheet.hidden = false;
     var on = el.sheetList.querySelector("button.on"); if (!keep && on && on.scrollIntoView) on.scrollIntoView({ block: "center" });
+    if (keep && state.openCat) { var ls = el.sheetList.querySelectorAll("li.sub"), hd = el.sheetList.previousElementSibling, sc = el.sheetList.parentNode; catReveal(sc, el.sheetList.querySelector('button[aria-expanded="true"]'), ls[ls.length - 1], hd ? hd.getBoundingClientRect().bottom - sc.getBoundingClientRect().top : 0); } // шапка листа липкая: заголовок группы встает под ней
   }
   function sheetClose() { el.sheet.hidden = true; }
   function renderCats() {
     if (state.cat && state.cats.indexOf(state.cat) < 0) state.cat = "";
     if (state.sub && cashSubs(state.cat).indexOf(state.sub) < 0) state.sub = null;
-    el.cat.textContent = state.cat ? state.cat + (state.sub ? " · " + state.sub : cashSubs(state.cat).length ? " · выбрать, чья" : "") : (state.cats.length ? "Категория…" : (token() ? "Категории появятся после связи с базой" : "Сначала введи код доступа"));
+    el.cat.textContent = state.cat ? state.cat + (state.sub ? " · " + state.sub : cashSubs(state.cat).length ? " · уточнить" : "") : (state.cats.length ? "Категория…" : (token() ? "Категории появятся после связи с базой" : "Сначала введи код доступа"));
     el.cat.classList.toggle("set", !!state.cat);
   }
   function dateChip(btn, word, iso, on) {
@@ -1351,7 +1360,7 @@ button.txd-row:active { background: var(--chip); }
       var li = document.createElement("li"), b = document.createElement("button"), n = q.sign === "-" ? -q.amount : q.amount;
       b.type = "button"; b.className = "queued" + (fl && fl.uid === q.id ? " new" : "");
       var d = document.createElement("span"); d.className = "d"; d.textContent = "⏳";
-      var c = twoLines(q.cat + (q.sub ? " · " + q.sub : ""), q.comment);
+      var c = twoLines(q.cat + (q.sub ? " · " + q.sub : cashSubs(q.cat).length ? " · уточнить" : ""), q.comment);
       var a = document.createElement("span"); a.className = "a " + (n < 0 ? "minus" : "plus"); a.textContent = money(n, q.cur);
       b.appendChild(d); b.appendChild(c); b.appendChild(a);
       b.addEventListener("click", function () { setStatus("Еще не отправлено: появится связь — уйдет само. Исправить можно после отправки.", "warn"); flushQueue(); });
@@ -1364,7 +1373,7 @@ button.txd-row:active { background: var(--chip); }
       var li = document.createElement("li"), b = document.createElement("button"), n = Number(r.amount);
       b.type = "button"; b.className = (state.edit && state.edit.id === r.id ? "editing" : "") + (fl && fl.dbId === r.id ? " new" : "");
       var d = document.createElement("span"); d.className = "d"; d.textContent = dmy(r.booking_date);
-      var c = twoLines(r.category + (r.subcategory ? " · " + r.subcategory : ""), r.counterparty);
+      var c = twoLines((r.category || "Без категории") + (r.subcategory ? " · " + r.subcategory : cashSubs(r.category).length ? " · уточнить" : ""), r.counterparty);
       var a = document.createElement("span"); a.className = "a " + (n < 0 ? "minus" : "plus"); a.textContent = money(n, r.currency);
       b.appendChild(d); b.appendChild(c); b.appendChild(a);
       b.addEventListener("click", function () { editStart(r); });
@@ -2222,7 +2231,7 @@ button.txd-row:active { background: var(--chip); }
     if (t.status === "PDNG") { var st = document.createElement("span"); st.className = "pend"; st.textContent = "в ожидании"; bel.meta.appendChild(document.createTextNode(" · ")); bel.meta.appendChild(st); }
     txCard(t); txDocs(t);
     // 13 категорий в его порядке; выбранная — ✓, подсказанная — ✦, обе залиты бирюзой; у категорий с подкатегориями — «›»
-    txGrid(bel.cats, bk.sel, sg, bk.open, txSelect, function (c) { bk.open = c; txFill(); }, true,
+    txGrid(bel.cats, bk.sel, sg, bk.open, txSelect, function (c) { bk.open = c; txFill(); txReveal(bel.cats); }, true,
       t.category && t.category !== SPLIT && !bkNeeds(t) ? { category: t.category, subcategory: t.subcategory || null } : null);
     if (bk.view === "split" && !bel.split.childNodes.length) spRender(); // поле суммы в работе не перерисовывается ответом сервера
     txView(); txFoot(); txFade();
@@ -2463,6 +2472,7 @@ button.txd-row:active { background: var(--chip); }
   }
   // сетка категорий: плитка — выбор; у категории с подкатегориями — раскрыть их строкой под плиткой (dense ставит соседнюю
   // плитку рядом), подкатегория — выбор; sel — текущее решение, sg — подсказка, open — раскрытая категория
+  function txReveal(box) { catReveal(bel.scroll, box.querySelector(".tx-tile.open"), box.querySelector(".tx-subs"), 8); }
   function txGrid(box, sel, sg, open, onPick, onOpen, withSplit, saved) {
     box.textContent = "";
     var openTile = null;
@@ -2556,7 +2566,7 @@ button.txd-row:active { background: var(--chip); }
       var g = document.createElement("div"); g.className = "tx-grid"; g.setAttribute("role", "group"); g.setAttribute("aria-label", "Категория части");
       box.appendChild(back); box.appendChild(g);
       txGrid(g, part, null, sp.open, function (c, sub) { part.category = c; part.subcategory = sub; sp.pick = null; sp.open = null; spRender(); txFoot(); bel.scroll.scrollTop = 0; },
-        function (c) { sp.open = c; spRender(); }, false);
+        function (c) { sp.open = c; spRender(); txReveal(bel.split); }, false);
       return;
     }
     var cur = SYM[t.currency] || t.currency, h = document.createElement("div");
@@ -2582,7 +2592,7 @@ button.txd-row:active { background: var(--chip); }
         var p = catSplit(x.category), e = document.createElement("span"), n = document.createElement("span");
         e.className = "e"; e.textContent = txEm(p.em); e.setAttribute("aria-hidden", "true"); n.className = "nm"; n.textContent = p.nm;
         var needSub = subsOf(x.category).length > 0;
-        if (needSub) { var sm2 = document.createElement("small"); sm2.textContent = x.subcategory || "выбрать, чья"; n.appendChild(sm2); }
+        if (needSub) { var sm2 = document.createElement("small"); sm2.textContent = x.subcategory || "уточнить"; n.appendChild(sm2); }
         cb.appendChild(e); cb.appendChild(n);
       } else cb.textContent = "Выбрать категорию";
       cb.setAttribute("aria-label", "Категория части " + (i + 1) + ": " + (x.category ? decText(x) : "не выбрана"));
