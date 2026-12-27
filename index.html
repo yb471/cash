@@ -659,6 +659,13 @@ button.txd-row:active { background: var(--chip); }
 .acc-list .em svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* флаг валюты счета (его «Строить флаги счетов» 27.12.2026): круг целиком, в выборе счета Bank и в Liquidity */
 .acc-list .em.fl, .db-list .em.fl { overflow: hidden; background: none; } .acc-list .em.fl svg, .db-list .em.fl svg { display: block; width: 100%; height: 100%; stroke: none; }
+/* счет банка с известным логотипом (его слово 27.12.2026: «где револют счета показывай револют лого и миниатюру страны валюты»): логотип в белом круге, флаг валюты — малый круг справа снизу, как знак вида у операций (.bdg) */
+.acc-list .em.bl, .db-list .em.bl { position: relative; overflow: visible; background: #FFFFFF; color: #111111; box-shadow: 0 0 0 1px var(--line); }
+.acc-list .em.bl > svg, .db-list .em.bl > svg { width: 52%; height: 52%; fill: currentColor; stroke: none; }
+.acc-list .em.bl .fg, .db-list .em.bl .fg { position: absolute; right: -4px; bottom: -4px; width: 16px; height: 16px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--surface); }
+.db-list .em.bl .fg { right: -3px; bottom: -3px; width: 14px; height: 14px; }
+.acc-list button.on .em.bl .fg { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.acc-list .em.bl .fg svg, .db-list .em.bl .fg svg { display: block; width: 100%; height: 100%; stroke: none; }
 .acc-list .nm { display: flex; flex-direction: column; gap: 2px; } .acc-list .nm b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acc-list .nm small { color: var(--muted); font-size: calc(13 * var(--u)); font-weight: 400; font-variant-numeric: tabular-nums; }
 .more-list button { gap: 12px; padding-left: 14px; } .more-list .em { width: 24px; } /* значок — под заголовком листа */
@@ -1172,7 +1179,7 @@ button.txd-row:active { background: var(--chip); }
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "233"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var APP_VERSION = "234"; // совпадает с номером кэша в sw.js — видно в меню «…»
   var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
@@ -1687,6 +1694,15 @@ button.txd-row:active { background: var(--chip); }
     USD: '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="#eee" d="M256 0h256v64l-32 32 32 32v64l-32 32 32 32v64l-32 32 32 32v64l-256 32L0 448v-64l32-32-32-32v-64z"/><path fill="#d80027" d="M224 64h288v64H224Zm0 128h288v64H256ZM0 320h512v64H0Zm0 128h512v64H0Z"/><path fill="#0052b4" d="M0 0h256v256H0Z"/><path fill="#eee" d="m187 243 57-41h-70l57 41-22-67zm-81 0 57-41H93l57 41-22-67zm-81 0 57-41H12l57 41-22-67zm162-81 57-41h-70l57 41-22-67zm-81 0 57-41H93l57 41-22-67zm-81 0 57-41H12l57 41-22-67Zm162-82 57-41h-70l57 41-22-67Zm-81 0 57-41H93l57 41-22-67zm-81 0 57-41H12l57 41-22-67Z"/></svg>',
     AED: '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="#a2001d" d="M0 0h167l52.3 252L167 512H0z"/><path fill="#eee" d="m167 167 170.8-44.6L512 167v178l-173.2 36.9L167 345z"/><path fill="#6da544" d="M167 0h345v167H167z"/><path fill="#333" d="M167 345h345v167H167z"/></svg>'
   };
+  // логотип банка счета — по названию банка или счета («YB Revolut EUR»); знак Revolut — из набора simple-icons (CC0)
+  var BANK_LOGO = { revolut: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9133 6.9566C20.9133 3.1208 17.7898 0 13.9503 0H2.424v3.8605h10.9782c1.7376 0 3.177 1.3651 3.2087 3.043.016.84-.2994 1.633-.8878 2.2324-.5886.5998-1.375.9303-2.2144.9303H9.2322a.2756.2756 0 0 0-.2755.2752v3.431c0 .0585.018.1142.052.1612L16.2646 24h5.3114l-7.2727-10.094c3.6625-.1838 6.61-3.2612 6.61-6.9494zM6.8943 5.9229H2.424V24h4.4704z"/></svg>' };
+  // значок счета: логотип банка и малый флаг валюты; банка в списке нет — флаг целиком; нет и флага — false (остается прежний знак)
+  function accIco(em, name, cur) {
+    var logo = /revolut/i.test(String(name || "")) ? BANK_LOGO.revolut : "", fl = ACC_FLAG[cur] || "";
+    if (logo) { em.className = "em bl"; em.innerHTML = logo + (fl ? '<span class="fg">' + fl + "</span>" : ""); return true; }
+    if (fl) { em.className = "em fl"; em.innerHTML = fl; return true; }
+    return false;
+  }
   function bkAccs() { return (bk.data && bk.data.accounts) || []; }
   function bkAcc() {
     var d = bk.data, own = bkAccs().filter(function (a) { return d && a.bank === d.bank; });
@@ -2868,7 +2884,7 @@ button.txd-row:active { background: var(--chip); }
       if (x && x.balance !== null && x.balance !== undefined) sub.push(plain(Number(x.balance), x.currency));
       if (n) sub.push("к проверке " + n.toLocaleString("ru-RU")); // как во вкладке: период и поиск
       b.type = "button"; em.className = "em"; nm.className = "nm"; nb.textContent = x ? x.label : bkAllName(); sm.textContent = sub.join(" · ");
-      if (x && ACC_FLAG[x.currency]) { em.className = "em fl"; em.innerHTML = ACC_FLAG[x.currency]; } else if (x) em.textContent = SYM[x.currency] || x.currency; else em.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5"/><path d="M4 20h16"/><path d="M6 11v6M10 11v6M14 11v6M18 11v6"/></svg>';
+      if (x && accIco(em, x.bank || x.label, x.currency)) { /* логотип банка и флаг валюты */ } else if (x) em.textContent = SYM[x.currency] || x.currency; else em.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5"/><path d="M4 20h16"/><path d="M6 11v6M10 11v6M14 11v6M18 11v6"/></svg>';
       nm.appendChild(nb); if (sub.length) nm.appendChild(sm);
       b.appendChild(em); b.appendChild(nm); b.className = on ? "on" : ""; b.setAttribute("aria-pressed", on ? "true" : "false");
       b.addEventListener("click", function () {
@@ -4120,7 +4136,7 @@ button.txd-row:active { background: var(--chip); }
     var list = node("ul", "db-list");
     accs.forEach(function (a) {
       var li = node("li"), em = node("span", "em"), nm = node("span", "nm", a.label), am = node("span", "am"), known = a.balance !== null && a.balance !== undefined;
-      if (a.kind !== "cash" && ACC_FLAG[a.currency]) { em.className = "em fl"; em.innerHTML = ACC_FLAG[a.currency]; } else em.innerHTML = a.kind === "cash" ? DB_ICON.cash : DB_ICON.bank;
+      if (a.kind !== "cash" && accIco(em, a.label, a.currency)) { /* логотип банка и флаг валюты */ } else em.innerHTML = a.kind === "cash" ? DB_ICON.cash : DB_ICON.bank;
       nm.appendChild(node("small", "", a.at ? "обновлен " + dbNb(dmhm(a.at)) : "дата неизвестна")); if (a.at && a.at > last) last = a.at;
       am.appendChild(document.createTextNode(known ? dbNb(plain(Number(a.balance), a.currency)) : "—"));
       if (known && a.currency !== "EUR" && Number(a.balance) !== 0) am.appendChild(node("small", "", a.eur === null || a.eur === undefined ? "нет курса" : "≈ " + dbEur(Number(a.eur))));
