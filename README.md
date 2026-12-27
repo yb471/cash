@@ -9,3 +9,5 @@
 Значки монет в `coins/` — из открытых наборов [web3icons](https://github.com/0xa3k5/web3icons) (MIT) и
 [cryptocurrency-icons](https://github.com/spothq/cryptocurrency-icons) (CC0). Логотипы — знаки своих проектов,
 здесь только обозначают монету.
+
+Флаги валют у счетов — из набора [circle-flags](https://github.com/HatScripts/circle-flags) (MIT), встроены в `index.html`.
