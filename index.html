@@ -142,6 +142,7 @@ body.tab-debts #debtsPage { display: flex; }
 .cr-kv div.w span { color: var(--warn); } /* ненормальное состояние: не обновлено, не сходится с биржей, не учтено, нет цен */
 .cr-kv div.w span:first-child { flex: none; }
 .cr-kv div.w span:last-child { white-space: normal; text-align: right; overflow-wrap: anywhere; }
+.cr-kv span.wr:last-child { white-space: normal; text-align: right; } /* 231 — длинное значение (ставка с капитализацией) переносится, а не вылезает */
 .cr-warn { padding-top: 6px; }
 .cr-warn .cr-kv { margin-top: 0; border-top: 0; }
 .cr-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; background: var(--chip); padding: 4px; border-radius: 14px; margin-top: 12px; }
@@ -150,6 +151,7 @@ body.tab-debts #debtsPage { display: flex; }
 .cr-tabs, .cr-card > .cr-seg:first-child { margin-top: 0; }
 .cr-tabs button { height: 40px; }
 .cr-per { border-radius: 12px; padding: 3px; }
+.dt-per { margin-top: 0; } /* 231 — полоса периода отдельной строкой между карточками Debts */
 .cr-per button { height: 34px; border-radius: 9px; font-size: calc(13 * var(--u)); font-variant-numeric: tabular-nums; }
 .cr-pl { margin-top: 12px; font-variant-numeric: tabular-nums; } /* отчет о результате: порядок строк — как в выписке брокера */
 .cr-pl div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: calc(15 * var(--u)); }
@@ -959,11 +961,12 @@ button.txd-row:active { background: var(--chip); }
     <div class="cr-card" id="dtMsg" hidden><div class="cr-none" id="dtMsgText"></div></div>
     <div class="cr-card cr-warn" id="dtWarnCard" hidden><div class="cr-kv" id="dtWarn"></div></div>
     <div class="cr-card" id="dtHero" hidden>
-      <div class="cr-h"><span>Долг на сегодня</span><b id="dtHeroD"></b></div>
+      <div class="cr-h"><span id="dtHeroT">Долг на сегодня</span><b id="dtHeroD"></b></div>
       <div class="cr-big" id="dtHeroV"></div>
       <div class="dt-sub" id="dtHeroS"></div>
-      <div class="cr-seg cr-per" id="dtPer"><button type="button" data-p="1m">1М</button><button type="button" data-p="3m">3М</button><button type="button" data-p="12m">12М</button><button type="button" data-p="y" id="dtPerY"></button><button type="button" data-p="all">Все</button></div>
+      <div class="cr-kv" id="dtHeroK"></div>
     </div>
+    <div class="cr-seg cr-per dt-per" id="dtPer" hidden><button type="button" data-p="1m">1М</button><button type="button" data-p="3m">3М</button><button type="button" data-p="12m">12М</button><button type="button" data-p="y" id="dtPerY"></button><button type="button" data-p="all">Все</button></div>
     <div class="cr-card" id="dtMove" hidden>
       <div class="cr-h"><span>Движение долга</span><b id="dtMoveP"></b></div>
       <div class="cr-pl" id="dtMoveK"></div>
@@ -972,12 +975,6 @@ button.txd-row:active { background: var(--chip); }
       <div class="cr-h"><span>Результат · стоимость долга</span><b id="dtCostP"></b></div>
       <div class="cr-big" id="dtCostV"></div>
       <div id="dtCols"></div>
-      <div class="cr-kv" id="dtCostK"></div>
-    </div>
-    <div class="cr-card" id="dtSum" hidden>
-      <div class="cr-h"><span>Получено всего</span><b id="dtSumD"></b></div>
-      <div class="cr-big" id="dtSumV"></div>
-      <div class="cr-kv" id="dtSumK"></div>
     </div>
     <div class="cr-card dt-list" id="dtOps" hidden><div id="dtOpsBox"></div></div>
   </section>
@@ -1171,7 +1168,7 @@ button.txd-row:active { background: var(--chip); }
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "230"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var APP_VERSION = "231"; // совпадает с номером кэша в sw.js — видно в меню «…»
   var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
@@ -3445,19 +3442,27 @@ button.txd-row:active { background: var(--chip); }
   // Операции», период 1М / 3М / 12М / год / Все. Считает сервер (действие debts функции cash): один ответ несет все долги и
   // все периоды — кредитор и период переключаются без запроса. При открытии: цифры из памяти телефона сразу, затем свежий
   // ответ. Проценты прибавляются к долгу каждый день: долг = «без процентов» (получено − возвращено) + проценты. Суммы —
-  // в валюте долга. Операции из приложения не вносятся. Подсказок нет.
+  // в валюте долга. Подсказок нет. Операции — формой «+» (228), правка (229), удаление (230).
+  // 231 — пересмотр по принятому макету (его «Да» 27.12.2026): в верхней карточке все, что не зависит от периода (ставка с
+  // капитализацией, «в день», «через год без возвратов»); полоса периода — отдельной строкой под ней; «Операции» — сразу лента;
+  // «Все долги · в EUR» — пункт в выборе кредитора (сводка сервера total: курс ЕЦБ, курсовая разница отдельной строкой).
   var dt = { busy: false, gen: 0, data: null, code: "", period: null, ylast: "", tab: "overview", st: "" }; // period null — период по умолчанию (текущий год)
   (function () { var c = ls("cash_debts"); if (c && typeof c === "object" && c.data && Array.isArray(c.data.debts)) { dt.data = c.data; dt.code = String(c.code || ""); } })();
-  var DT_CARDS = ["dtWarnCard", "dtHero", "dtMove", "dtCost", "dtSum", "dtOps"];
+  var DT_CARDS = ["dtWarnCard", "dtHero", "dtPer", "dtMove", "dtCost", "dtOps"];
   var DT_ARR = { "in": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>', out: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' };
   var dtNf4 = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 4, maximumFractionDigits: 6 });
   function dtSym(c) { c = String(c || ""); return c === "EUR" ? "€" : c === "USD" ? "$" : /^[A-Z]{3}$/.test(c) ? c : ""; } // только код из трех букв: знак валюты попадает в разметку графика
   function dtRu(v) { v = crIso(v); return v ? v.slice(8, 10) + "." + v.slice(5, 7) + "." + v.slice(0, 4) : ""; }
   function dtNum(n) { n = Number(n) || 0; return (n < -0.005 ? "−" : "") + nf.format(Math.abs(n)); }
   function dtInt(n) { n = Number(n) || 0; return (n < -0.5 ? "−" : "") + crNf0.format(Math.abs(n)); }
-  function dtRate(d) { return String(Math.round((Number(d.rate) || 0) * 10000) / 100).replace(".", ",") + " % годовых"; }
+  function dtPct(v) { return String(Math.round((Number(v) || 0) * 10000) / 100).replace(".", ","); }
+  function dtRate(d) { return dtPct(d.rate) + " % годовых"; }
   function dtList() { return dt.data && Array.isArray(dt.data.debts) ? dt.data.debts.filter(function (d) { return d && typeof d === "object" && d.code; }) : []; }
   function dtDebt() { var l = dtList(), i; for (i = 0; i < l.length; i++) if (String(l[i].code) === dt.code) return l[i]; return l[0] || null; }
+  // 231 — «Все долги · в EUR» (его «Да» 27.12.2026 на макет пересмотра): сводка сервера (total) — пункт в выборе кредитора, без вкладок, «+» и выгрузки
+  function dtHasAll() { var D = dt.data; return !!(D && ((D.total && typeof D.total === "object") || D.total_error) && dtList().length > 1); }
+  function dtIsAll() { return dt.code === "all" && dtHasAll(); }
+  function dtCur() { var D = dt.data; return dtIsAll() ? (D.total && typeof D.total === "object" ? D.total : null) : dtDebt(); } // что на экране: сводка или долг
   function dtOpList(d) { return (Array.isArray(d.ops) ? d.ops : []).filter(function (o) { return o && typeof o === "object"; }); }
   function dtYears(d) { return (Array.isArray(d.years) ? d.years : []).map(String).filter(function (y) { return /^\d{4}$/.test(y) && d.reps && d.reps[y]; }); }
   function dtAct(d) { var ys = dtYears(d); return dt.period && d.reps && d.reps[dt.period] ? dt.period : ys.length ? ys[0] : "all"; } // выбранный период, если он есть у этого долга; иначе последний год
@@ -3479,33 +3484,35 @@ button.txd-row:active { background: var(--chip); }
     });
     return '<svg class="cr-chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Начисленные проценты по месяцам">' + out + '<line x1="0" x2="' + W + '" y1="' + f(y0) + '" y2="' + f(y0) + '" stroke="var(--muted)" stroke-width="1" opacity=".55"/></svg>';
   }
-  function dtOverview(D, d, rep) {
-    var sym = dtSym(d.currency), s = $("dtHeroS"), k = $("dtMoveK"), c = $("dtCostK"), acc = Number(rep.accrued) || 0, to = crIso(rep.to), part;
+  function dtOverview(D, d, rep, all) {
+    var sym = dtSym(d.currency), s = $("dtHeroS"), h = $("dtHeroK"), k = $("dtMoveK"), acc = Number(rep.accrued) || 0, to = crIso(rep.to), fx = all && Array.isArray(d.fx) ? d.fx.filter(function (f) { return f && typeof f === "object"; }) : [], part;
+    $("dtHeroT").textContent = all ? "Все долги на сегодня" : "Долг на сегодня";
     $("dtHeroD").textContent = dtRu(D.today);
     $("dtHeroV").textContent = dtNum(d.balance) + " " + sym;
-    s.textContent = ""; s.appendChild(document.createTextNode("без процентов ")); s.appendChild(node("b", "", dtNum(d.net))); s.appendChild(document.createTextNode(" · проценты ")); s.appendChild(node("b", "", dtNum(d.interest)));
+    s.textContent = ""; s.appendChild(document.createTextNode("без\u00a0процентов\u00a0")); s.appendChild(node("b", "", dtNum(d.net))); s.appendChild(document.createTextNode("\u00a0· проценты\u00a0")); s.appendChild(node("b", "", dtNum(d.interest))); // перенос — только после «·»
+    h.textContent = ""; // строки, которые от периода не зависят (поля нет в ответе из памяти прежней версии — строки нет)
+    if (all) {
+      (Array.isArray(d.parts) ? d.parts : []).forEach(function (p) { if (p && typeof p === "object") crKv(h, String(p.name || p.code || "") + (String(p.currency) !== "EUR" ? " · " + dtNum(p.balance) + "\u00a0" + dtSym(p.currency) : ""), dtNum(p.eur) + " " + sym); });
+      fx.forEach(function (f) { crKv(h, "Курс ЕЦБ на " + dtRu(f.day), "1 € = " + dtNf4.format(Number(f.rate) || 0) + " " + dtSym(f.currency)); });
+    } else if (d.eff != null) crKv(h, "Ставка", dtPct(d.rate) + "\u00a0%\u00a0· с\u00a0капитализацией\u00a0" + dtPct(d.eff) + "\u00a0%", "wr"); // на узком экране переносится после «·»
+    if (d.per_day != null) crKv(h, "Набегает в день", dtNum(d.per_day) + " " + sym);
+    if (d.year_ahead != null) crKv(h, "Через год без возвратов", dtNum(d.year_ahead) + " " + sym);
+    h.hidden = !h.children.length;
     $("dtMoveP").textContent = crSpan(rep);
     k.textContent = "";
     crPl(k, "Долг на начало " + dtRu(rep.from), dtNum(rep.start));
     crPl(k, "Получено", crSg(rep.got));
     crPl(k, "Возвращено и снято", crSg(-(Number(rep.back) || 0)));
     crPl(k, "Начислено процентов", crSg(acc));
+    if (fx.length) crPl(k, "Курсовая разница", crSg(rep.fx));
     crPl(k, "Долг на " + dtRu(rep.to), dtNum(rep.end), "t net");
     $("dtCostP").textContent = crPerName(rep.id);
     $("dtCostV").textContent = crSg(-acc) + " " + sym; $("dtCostV").className = "cr-big" + (acc >= 0.005 ? " cr-dn" : "");
     part = to === crIso(D.today) && to !== new Date(Date.UTC(Number(to.slice(0, 4)), Number(to.slice(5, 7)), 0)).toISOString().slice(0, 10);
     $("dtCols").innerHTML = dtColsSvg(rep.months, part, crIso(rep.from).slice(8, 10) !== "01");
-    c.textContent = "";
-    crKv(c, "Начислено за все время", dtNum(d.interest) + " " + sym);
-    crKv(c, "Набегает в день", dtNum(d.per_day) + " " + sym);
   }
   function dtOpsTab(d) {
-    var sym = dtSym(d.currency), box = $("dtOpsBox"), k = $("dtSumK"), year = "", rows = null;
-    $("dtSumD").textContent = "с " + dtRu(d.first); $("dtSumV").textContent = dtNum(d.received) + " " + sym;
-    k.textContent = "";
-    crKv(k, "Возвращено и снято", dtNum(d.repaid) + " " + sym);
-    crKv(k, "Начислено процентов", dtNum(d.interest) + " " + sym);
-    crKv(k, "Долг на сегодня", dtNum(d.balance) + " " + sym);
+    var sym = dtSym(d.currency), box = $("dtOpsBox"), year = "", rows = null;
     box.textContent = "";
     dtOpList(d).slice().reverse().forEach(function (o) { // новые сверху, по годам
       var y = crIso(o.date).slice(0, 4), inn = Number(o.amount) > 0, r = node("div", "cr-row dt-op"), a = node("div", "cr-ava dt-ava"), m = node("div", "cr-m");
@@ -3523,10 +3530,10 @@ button.txd-row:active { background: var(--chip); }
     });
   }
   function dtRender() {
-    var D = dt.data, d = dtDebt(), has = !!(D && d && d.first && d.reps && d.reps.all), warn = $("dtWarn"), act, rep, isY, ys;
-    $("dtFilters").hidden = !d; $("dtTabs").hidden = !has; $("dtExp").hidden = !has; $("dtAdd").hidden = !d; $("dtMsg").hidden = has;
-    if (d) $("dtWho").textContent = String(d.name || d.code) + " · " + dtRate(d);
-    if (!has) { DT_CARDS.forEach(function (id) { $(id).hidden = true; }); $("dtMsgText").textContent = dt.busy ? "Загружаю…" : dt.st || (d ? "операций нет" : "нет данных"); return; }
+    var D = dt.data, all = dtIsAll(), d = dtCur(), has = !!(D && d && d.first && d.reps && d.reps.all), warn = $("dtWarn"), tab = all ? "overview" : dt.tab, act, rep, isY, ys;
+    $("dtFilters").hidden = !(d || all); $("dtTabs").hidden = !has || all; $("dtExp").hidden = !has || all; $("dtAdd").hidden = !d || all; $("dtMsg").hidden = has;
+    if (all) $("dtWho").textContent = "Все долги · в EUR"; else if (d) $("dtWho").textContent = String(d.name || d.code) + " · " + dtRate(d);
+    if (!has) { DT_CARDS.forEach(function (id) { $(id).hidden = true; }); $("dtMsgText").textContent = dt.busy ? "Загружаю…" : all ? (D.total_error === "fx" ? "Курс ЕЦБ недоступен" : "Сводка не посчитана") : dt.st || (d ? "операций нет" : "нет данных"); return; }
     act = dtAct(d); rep = d.reps[act]; isY = /^\d{4}$/.test(act); ys = dtYears(d);
     Array.prototype.forEach.call($("dtTabs").children, function (b) { crOn(b, b.getAttribute("data-tab") === dt.tab); });
     Array.prototype.forEach.call($("dtPer").children, function (b) { var k = b.getAttribute("data-p"); crOn(b, k === "y" ? isY : k === act); });
@@ -3535,9 +3542,9 @@ button.txd-row:active { background: var(--chip); }
     if (dt.st) crKv(warn, "Не обновлено", "данные на " + dtRu(D.today), "w");
     if (d.drift) crKv(warn, "Расчет не сходится с базой", "", "w");
     $("dtWarnCard").hidden = !warn.children.length;
-    ["dtHero", "dtMove", "dtCost"].forEach(function (id) { $(id).hidden = dt.tab !== "overview"; });
-    ["dtSum", "dtOps"].forEach(function (id) { $(id).hidden = dt.tab !== "ops"; });
-    if (dt.tab === "overview") dtOverview(D, d, rep); else dtOpsTab(d);
+    ["dtHero", "dtPer", "dtMove", "dtCost"].forEach(function (id) { $(id).hidden = tab !== "overview"; });
+    $("dtOps").hidden = tab !== "ops";
+    if (tab === "overview") dtOverview(D, d, rep, all); else dtOpsTab(d);
   }
   function dtLoad() {
     if (dt.busy) return Promise.resolve();
@@ -3576,7 +3583,7 @@ button.txd-row:active { background: var(--chip); }
   Array.prototype.forEach.call($("dtTabs").children, function (b) { b.addEventListener("click", function () { dt.tab = b.getAttribute("data-tab"); dtRender(); }); });
   Array.prototype.forEach.call($("dtPer").children, function (b) {
     b.addEventListener("click", function () {
-      var k = b.getAttribute("data-p"), d = dtDebt(), ys, act;
+      var k = b.getAttribute("data-p"), d = dtCur(), ys, act;
       if (!d) return;
       if (k !== "y") { dt.period = k; dtRender(); return; }
       ys = dtYears(d); act = dtAct(d);
@@ -3585,8 +3592,11 @@ button.txd-row:active { background: var(--chip); }
     });
   });
   $("dtWhoBtn").addEventListener("click", function () {
-    var d = dtDebt();
-    if (d) crPickOpen("Кредитор", dtList().map(function (x) { return { v: String(x.code), t: String(x.name || x.code) + " · " + dtRate(x) }; }), String(d.code), function (v) { dt.code = v; dtSave(); dtRender(); });
+    var d = dtDebt(), l;
+    if (!d) return;
+    l = dtList().map(function (x) { return { v: String(x.code), t: String(x.name || x.code) + " · " + dtRate(x) }; });
+    if (dtHasAll()) l.unshift({ v: "all", t: "Все долги · в EUR" });
+    crPickOpen("Кредитор", l, dtIsAll() ? "all" : String(d.code), function (v) { dt.code = v; dtSave(); dtRender(); });
   });
   $("dtExp").addEventListener("click", dtExport);
   // ---------- Debts: форма «+» (228; его слово 26.12.2026 «Да, строй») ----------
