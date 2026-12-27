@@ -3668,7 +3668,7 @@ button.txd-row:active { background: var(--chip); }
     var retry = !a.err && fxOn && !q && !!a.qerr, err = a.err || (retry ? a.qerr + " · повторить" : "") || (q && n && !conv ? "Сумма меньше цента" : "");
     $("dtAddErr").hidden = !err; $("dtAddErr").textContent = err; $("dtAddErr").setAttribute("role", retry ? "button" : "alert"); // «· повторить» — касание строки запрашивает курс заново
     $("dtAddSave").className = "save " + (inn ? "plus" : "minus"); $("dtAddSave").textContent = ed ? (a.busy ? "Сохраняю…" : "Сохранить") : a.busy ? "Записываю…" : "Записать";
-    $("dtAddSave").disabled = !a.busy && (!n || (fxOn && (!q || !conv)) || (ed && dtAddSnap(a) === a.was)); // во время записи кнопка не гаснет: «Записываю…» надо прочитать; второе нажатие отсекает busy
+    $("dtAddSave").disabled = !a.busy && (!n || (fxOn && (!q || !conv)) || (ed && dtAddSnap(a) === a.was) || !!a.stale); // stale — строка на сервере уже другая: сохранять с этого листа нечего // во время записи кнопка не гаснет: «Записываю…» надо прочитать; второе нажатие отсекает busy
   }
   function dtAddQuote() { // курс нужен только когда валюта операции не как у долга; ответ на прежние дату и валюту отбрасывается
     var a = dtA.s, key, g;
@@ -3685,7 +3685,7 @@ button.txd-row:active { background: var(--chip); }
       a.qerr = e && e.code === "server" && e.message === "rate" ? "Курс ЕЦБ недоступен" : explain(e); dtAddRender();
     });
   }
-  function dtAddSet(k, v) { var a = dtA.s; if (!a || a.busy) return; a[k] = v; a.err = ""; dtAddQuote(); }
+  function dtAddSet(k, v) { var a = dtA.s; if (!a || a.busy || a.stale) return; a[k] = v; a.err = ""; dtAddQuote(); }
   function dtAddOpen(o) { // o — операция из списка: правка; без нее — новая
     var d = dtDebt(), ed = !!o && o.id != null, a;
     if (!d) return;
@@ -3707,7 +3707,7 @@ button.txd-row:active { background: var(--chip); }
     if (!a || a.busy) return;
     ed = a.id != null;
     n = parseAmount($("dtAddAmount").value); fxOn = a.tcur !== a.cur; q = fxOn && a.q && a.q.key === dtAddKey(a) ? a.q : null;
-    if (!n || (fxOn && !q) || (ed && dtAddSnap(a) === a.was)) return;
+    if (!n || (fxOn && !q) || (ed && dtAddSnap(a) === a.was) || a.stale) return;
     body = { debt: a.code, date: a.date, dir: a.dir, amount: n.toFixed(2), currency: a.tcur, note: $("dtAddNote").value.trim() };
     if (ed) body.id = a.id; else body.ref = a.ref;
     if (q) body.fx = q.fx;
@@ -3720,7 +3720,7 @@ button.txd-row:active { background: var(--chip); }
       if (dtA.s !== a) return;
       a.busy = false;
       if (e && e.code === "unauthorized") { dtAddShut(); token(null); showSetup("Код не подошел"); return; }
-      if (e && e.message === "rate_changed" && q === a.orig) { a.err = "Операция изменилась: открой ее заново"; dtAddRender(); dtLoad(); return; } // курс строки на сервере уже другой: список перечитывается
+      if (e && e.message === "rate_changed" && q === a.orig) { a.stale = true; a.err = "Операция изменилась: открой ее заново"; dtAddRender(); dtLoad(); return; } // курс строки на сервере уже другой: список перечитывается
       if (ed && e && e.code === "gone") { a.err = "Операции уже нет: проверь список"; dtAddRender(); dtLoad(); return; }
       if (e && e.message === "rate_changed") { a.q = null; dtAddQuote(); a.err = "Курс обновился: проверь сумму"; dtAddRender(); return; }
       if (e && e.message === "ref_used") { a.err = "Операция уже записана раньше: проверь список"; dtAddRender(); dtLoad(); return; } // прошлый запрос дошел, ответ потерялся
@@ -3737,7 +3737,7 @@ button.txd-row:active { background: var(--chip); }
   $("dtAddIn").addEventListener("click", function () { dtAddSet("dir", "in"); });
   $("dtAddOut").addEventListener("click", function () { dtAddSet("dir", "out"); });
   $("dtAddCur").addEventListener("click", function () { if (dtA.s) dtAddSet("tcur", dtA.s.tcur === "EUR" ? "USD" : "EUR"); });
-  $("dtAddAmount").addEventListener("input", function () { if (dtA.s) { dtA.s.err = ""; dtAddRender(); } });
+  $("dtAddAmount").addEventListener("input", function () { if (dtA.s) { if (!dtA.s.stale) dtA.s.err = ""; dtAddRender(); } });
   $("dtAddAmount").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("dtAddAmount").blur(); } });
   $("dtAddNote").addEventListener("input", function () { if (dtA.s && dtA.s.id != null) dtAddRender(); }); // правка: «Сохранить» загорается и от комментария
   $("dtAddNote").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("dtAddNote").blur(); } });
