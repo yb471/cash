@@ -513,9 +513,9 @@ button.tx-row:active { background: color-mix(in srgb, var(--accent) 14%, transpa
 .tx-pick .s { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .tx-pick.no { color: var(--muted); font-weight: 400; }
 /* «такие же» у продавца (версия 238): пачка с отметками и правило «новые без проверки» */
-.tx-pkr { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; } .tx-pkr .tx-pick { flex: 1 1 auto; min-width: 0; }
-.tx-same { max-width: none; margin: -12px 2px -12px auto; font-size: calc(14 * var(--u)); }
 .tx-sm-list { border-radius: 14px; background: var(--tile); overflow: hidden; }
+.tx-sm-h { align-items: baseline; } .tx-sm-h .tx-more { max-width: none; font-size: calc(14.5 * var(--u)); letter-spacing: 0; text-transform: none; }
+.tx-sm-data .txd-h:first-child { margin-top: 16px; } .tx-sm-warn { margin: 0 2px 10px; }
 .tx-sm { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 9px 14px 9px 12px; border: 0; background: none; color: var(--fg); font: inherit; text-align: left; -webkit-tap-highlight-color: transparent; }
 .tx-sm + .tx-sm { border-top: 1px solid var(--line); }
 .tx-sm .ck { flex: none; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--muted) 60%, transparent); color: transparent; font-size: 14px; font-weight: 700; }
@@ -1054,7 +1054,7 @@ button.txd-row:active { background: var(--chip); }
       <div id="txSame" hidden></div>
     </div>
     <div class="tx-foot">
-      <div class="tx-pkr"><div class="tx-pick" id="txPick" aria-live="polite" aria-atomic="true"></div><button class="tx-more tx-same" id="txSameBtn" type="button" hidden></button></div>
+      <div class="tx-pick" id="txPick" aria-live="polite" aria-atomic="true"></div>
       <div class="tx-btns">
         <button class="tx-b" id="txBackMain" type="button" hidden>‹ К категориям</button>
         <button class="tx-b" id="txCmt" type="button" aria-label="Комментарии для Claude" aria-haspopup="dialog">💬 Комментарий</button>
@@ -1208,7 +1208,7 @@ button.txd-row:active { background: var(--chip); }
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "239"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var APP_VERSION = "240"; // совпадает с номером кэша в sw.js — видно в меню «…»
   var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
@@ -1697,7 +1697,7 @@ button.txd-row:active { background: var(--chip); }
     sheet: B("txSheet"), back: B("txBack"), close: B("txClose"), title: B("txTitle"), amt: B("txAmt"), meta: B("txMeta"), sugg: B("txSugg"), docs: B("txDocs"),
     cats: B("txCats"), ok: B("txOk"), prog: B("txProg"), q: B("txQ"), pos: B("txPos"), bar: B("txBar"), ava: B("txAva"),
     main: B("txMain"), data: B("txData"), mini: B("txMini"), miniAva: B("txMiniAva"), miniName: B("txMiniName"),
-    miniAmt: B("txMiniAmt"), scroll: B("txScroll"), cmt: B("txCmt"), skip: B("txSkip"), backMain: B("txBackMain"), split: B("txSplit"), who: B("txWho"), pick: B("txPick"), same: B("txSame"), sameBtn: B("txSameBtn") };
+    miniAmt: B("txMiniAmt"), scroll: B("txScroll"), cmt: B("txCmt"), skip: B("txSkip"), backMain: B("txBackMain"), split: B("txSplit"), who: B("txWho"), pick: B("txPick"), same: B("txSame") };
   var cm = { sheet: B("cmSheet"), list: B("cmList"), close: B("cmClose"), back: B("cmBack"), edit: null, gone: {} }; // «Комментарии для Claude»: edit — id в правке, gone — удаленные {id: текст} для «Вернуть»
   function bkStatus(t, kind) { bel.status.textContent = t || ""; bel.status.className = "status" + (kind ? " " + kind : ""); }
   function bkOverlay(t) { // операция с его еще не отправленными решениями поверх ответа сервера
@@ -2108,6 +2108,7 @@ button.txd-row:active { background: var(--chip); }
       if (err && (err.code === "bad" || err.code === "gone")) { // не принято — переключатель возвращается к тому, что в базе
         drop(); bkStatus(explain(err), "err");
         if (!bel.sheet.hidden && bk.view === "data") txRenderData();
+        var ot = !bel.sheet.hidden && bk.view === "same" && bk.same ? bkFind(bk.cur) : null; if (ot && ot.grp === e.grp) { bk.same.rule = !!ruleOf(e.grp); smRender(); }
         if (bk.rq.length) { clearTimeout(bk.rtimer); bk.rtimer = setTimeout(ruleSend, 300); }
         return;
       }
@@ -2381,10 +2382,11 @@ button.txd-row:active { background: var(--chip); }
   // «Подробнее»), или «Новый продавец»
   function txMoreText(t, short) { // short — кнопка стоит в заголовке «Раньше у этого продавца»: слово «Раньше» не повторять
     var info = bk.txc[t.id], sim = info && info.similar ? info.similar : null, dup = info && info.dup;
-    if (dup && dup.verdict === "possible") return { warn: true, text: "⚠ Возможен дубль ›" };
+    var q = smList(t).length, tail = (q ? " · в очереди " + q : "") + " ›"; // такие же ждут решения — принять пачкой там же (версия 240)
+    if (dup && dup.verdict === "possible") return { warn: true, text: (q ? "⚠ Дубль?" : "⚠ Возможен дубль") + tail };
     var hasSeen = typeof t.seen === "number", cnt = hasSeen ? t.seen : sim ? sim.length : null;
-    if (cnt === null) return { text: "Подробнее ›" };
-    return { text: (cnt ? (short ? "" : "Раньше ") + cnt + (!hasSeen && info.similar_more ? "+" : "") + " " + txTimes(cnt) : "Новый продавец") + " ›" };
+    if (cnt === null) return { text: "Подробнее" + tail };
+    return { text: (cnt ? (short ? "" : "Раньше ") + cnt + (!hasSeen && info.similar_more ? "+" : "") + " " + txTimes(cnt) : "Новый продавец") + tail };
   }
   function txTimes(n) { var w10 = n % 10, w100 = n % 100; return w10 >= 2 && w10 <= 4 && (w100 < 10 || w100 >= 20) ? "раза" : "раз"; }
   function txMoreSet(t) {
@@ -2536,10 +2538,9 @@ button.txd-row:active { background: var(--chip); }
     var t = bkFind(bk.cur); if (!t) return;
     var needs = bkNeeds(t), data = bk.view === "data", split = bk.view === "split";
     var others = txPending().some(function (x) { return x.id !== t.id; });
-    var same = bk.view === "same", sl = smList(t); // «Еще N таких же» — только у ждущей решения, когда в очереди есть другие операции того же продавца
-    bel.sameBtn.hidden = data || split || same || !sl.length; if (!bel.sameBtn.hidden) bel.sameBtn.textContent = "Еще " + sl.length + " " + smWord(sl.length) + " ›";
+    var same = bk.view === "same";
     bel.backMain.hidden = !data && !split && !same;
-    bel.backMain.textContent = split ? "‹ Одна категория" : same ? "‹ Назад" : "‹ К категориям";
+    bel.backMain.textContent = split ? "‹ Одна категория" : "‹ К категориям";
     bel.cmt.hidden = data || split || same;
     bel.skip.hidden = split || same || !needs || !others;
     var a = txAct(t);
@@ -2822,15 +2823,17 @@ button.txd-row:active { background: var(--chip); }
 
   // ---------- «такие же» в очереди у того же продавца (версия 238, его слово 29.12.2026: «массово подобные выбрать и запомнить
   // выбор на будущее»; «Делай как на макете») ----------
-  // Группа — с сервера (grp: направление и точный ключ продавца). Из листа ждущей операции — «Еще N таких же ›»: список с
-  // отметками (отмечены те, у кого подсказка та же, что у открытой), «✓ Принять N» кладет выбранную пару всем отмеченным, одна
-  // «Отменить» на всю пачку. Переключатель «Новые принимать без проверки» — правило продавца: сервер сам принимает этой парой
+  // Группа — с сервера (grp: направление и точный ключ продавца). Вход — ссылка «Раньше N раз · в очереди M ›» (версия 240, его
+  // слово 29.12.2026: «не внизу отдельно… а в меню где похожие транзакции… отметить сразу все там где ты уверен»): одним экраном
+  // очередь с отметками и прежнее «Подробнее». Отмечены сразу те, у кого подсказка — выбранная в листе пара и не предположение
+  // (level не low); «✓ Принять N» кладет выбранную пару всем отмеченным, одна «Отменить» на всю пачку. Переключатель «Новые принимать без проверки» — правило продавца: сервер сам принимает этой парой
   // операции, загруженные позже; уже стоящие в очереди правило не трогает
-  function smWord(n) { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? "такая же" : a >= 2 && a <= 4 && (b < 10 || b >= 20) ? "такие же" : "таких же"; }
   function smOps(n) { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? "операция" : a >= 2 && a <= 4 && (b < 10 || b >= 20) ? "операции" : "операций"; }
   function smList(t) { if (!t.grp || !bkNeeds(t)) return []; return txPending().filter(function (x) { return x.id !== t.id && x.grp === t.grp; }); }
   function smPair(x) { return x && x.sugg ? { category: x.sugg.category, subcategory: x.sugg.subcategory || null } : null; }
-  function smCount() { var n = 1; if (bk.same) Object.keys(bk.same.on).forEach(function (k) { if (bk.same.on[k]) n++; }); return n; }
+  function smSure(x, mine) { return !!mine && !!x.sugg && x.sugg.level !== "low" && selSame(smPair(x), mine); } // «уверен»: та же пара и не предположение
+  function smCount() { var t = bkFind(bk.cur); return 1 + (t && bk.same ? smList(t).filter(function (x) { return bk.same.on[x.id]; }).length : 0); }
+  function smMine(t) { return bk.sel && bk.sel.category ? bk.sel : smPair(t); } // с чем сверяется подсказка строки: пара, которую получит пачка
   function smHead(t) {
     var sum = t.amount, n = 1, mix = false; smList(t).forEach(function (x) { if (bk.same.on[x.id]) { sum += x.amount; n++; if (x.currency !== t.currency) mix = true; } });
     bel.miniName.textContent = txName(t) + " · " + n + " " + smOps(n);
@@ -2838,18 +2841,19 @@ button.txd-row:active { background: var(--chip); }
   }
   function smShow() {
     var t = bkFind(bk.cur); if (!t) return;
-    var on = {}, mine = smPair(t); smList(t).forEach(function (x) { on[x.id] = !!mine && selSame(smPair(x), mine); });
+    var on = {}, mine = smMine(t); smList(t).forEach(function (x) { on[x.id] = smSure(x, mine); });
     bk.same = { on: on, rule: ruleCan(t) && !!ruleOf(t.grp) }; bk.view = "same"; txView(); smRender(); txFoot(); bel.scroll.scrollTop = 0; txFade();
   }
   function smRender() {
     var t = bkFind(bk.cur), box = bel.same; if (!t || !bk.same) return; box.textContent = "";
     var mk = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
     var list = smList(t), all = list.every(function (x) { return bk.same.on[x.id]; });
-    var h = mk("div", "tx-sec"); h.appendChild(mk("span", "", ruleCan(t) ? "В очереди у этого продавца" : "Такие же в очереди"));
+    var h = mk("div", "txd-h tx-sm-h"); h.appendChild(mk("span", "", "В очереди"));
     var tg = mk("button", "tx-more", all ? "Снять все" : "Выбрать все"); tg.type = "button";
     tg.addEventListener("click", function () { list.forEach(function (x) { bk.same.on[x.id] = !all; }); smRender(); smHead(t); txFoot(); });
-    h.appendChild(tg); box.appendChild(h);
-    var ul = mk("div", "tx-sm-list"), mine = smPair(t), cur = t.currency;
+    box.appendChild(mk("div", "txd-ok warn tx-sm-warn")); // возможный дубль — над списком: до «Принять N» его видно
+    if (list.length) h.appendChild(tg); box.appendChild(h);
+    var ul = mk("div", "tx-sm-list"), mine = smMine(t), cur = t.currency;
     [t].concat(list).forEach(function (x, i) {
       var me = i === 0, on = me || !!bk.same.on[x.id], r = mk("button", "tx-sm" + (on ? " on" : "")); r.type = "button";
       r.setAttribute("role", "checkbox"); r.setAttribute("aria-checked", on ? "true" : "false"); if (me) r.setAttribute("aria-disabled", "true");
@@ -2858,14 +2862,23 @@ button.txd-row:active { background: var(--chip); }
       m.appendChild(mk("b", "", Number(d.slice(8, 10)) + " " + MON[Number(d.slice(5, 7)) - 1] + (me ? " · эта" : "")));
       var pur = ruleCan(t) ? "" : txPurpose(x); // у перевода под одним именем бывает разное — назначение видно в строке (версия 239)
       if (pur) m.appendChild(mk("small", "", pur));
-      var sub = other ? (x.sugg ? "✦ " + decText(smPair(x)) : "Без подсказки") : (pur ? "" : x.about || x.account || "");
+      var weak = !me && !other && x.sugg && x.sugg.level === "low";
+      var sub = other ? (x.sugg ? "✦ " + decText(smPair(x)) : "Без подсказки") : weak ? "Предположение" : (pur ? "" : x.about || x.account || "");
       if (sub) m.appendChild(mk("small", other && x.sugg ? "sg" : "", sub));
       r.appendChild(m); r.appendChild(mk("span", "v" + (x.amount > 0 ? " plus" : ""), bkMoney(x.amount, x.currency)));
       if (!me) r.addEventListener("click", function () { bk.same.on[x.id] = !bk.same.on[x.id]; smRender(); smHead(t); txFoot(); });
       ul.appendChild(r);
     });
     box.appendChild(ul);
-    if (ruleCan(t)) box.appendChild(smRule(bk.same.rule, function (v) { bk.same.rule = v; }));
+    var act = ruleCan(t) ? ruleOf(t.grp) : null; // действующее правило выключается сразу (как было в «Подробнее»), включение уходит с пачкой
+    if (ruleCan(t)) box.appendChild(smRule(bk.same.rule, function (v) { bk.same.rule = v; if (!v && ruleOf(t.grp)) { rulePut(t, null, false); smRender(); } }, act ? decText(act) : ""));
+    box.appendChild(mk("div", "tx-sm-data")); smData(); // прошлое продавца и данные банка — тем же экраном
+  }
+  function smData() { // пришли данные банка — перерисовать только их: строки с отметками под пальцем не пересоздаются
+    var t = bkFind(bk.cur), dd = bel.same.querySelector(".tx-sm-data"), wn = bel.same.querySelector(".tx-sm-warn"); if (!t || !dd || !wn) return;
+    var info = bk.txc[t.id], poss = !!(info && info.dup && info.dup.verdict === "possible");
+    wn.hidden = !poss; wn.textContent = poss ? DUP_WARN : "";
+    dd.textContent = ""; txDataInto(t, dd, true); txFade();
   }
   function smRule(on, set, note) { // строка-переключатель правила; note — пара действующего правила малой строкой
     var c = document.createElement("button"), l = document.createElement("span"), sw = document.createElement("span");
@@ -2894,7 +2907,6 @@ button.txd-row:active { background: var(--chip); }
     if (nx) { bk.okLock = Date.now() + 350; txOpen(nx, true); } else txHide();
     bkUndoShow(t, v, items[0].prev, true, { items: items, rule: rule });
   }
-  bel.sameBtn.addEventListener("click", smShow);
   bel.ok.addEventListener("click", function () {
     var t = bkFind(bk.cur); if (!t) return;
     if (bk.view === "split") { spSave(); return; }
@@ -2924,7 +2936,10 @@ button.txd-row:active { background: var(--chip); }
       bel.miniAmt.textContent = bkMoney(t.amount, t.currency); bel.miniAmt.className = "v " + (t.amount < 0 ? "minus" : t.amount > 0 ? "plus" : "");
     }
   }
-  function txShowData() { bk.view = "data"; txView(); txFoot(); bel.scroll.scrollTop = 0; txRenderData(); txFade(); if (bk.cur) txLoad(bk.cur, true); }
+  function txShowData() {
+    var t0 = bkFind(bk.cur); if (t0 && smList(t0).length) { smShow(); txLoad(bk.cur, true); return; }
+    bk.view = "data"; txView(); txFoot(); bel.scroll.scrollTop = 0; txRenderData(); txFade(); if (bk.cur) txLoad(bk.cur, true);
+  }
   bel.backMain.addEventListener("click", function () { if (bk.view === "split") { bk.sp = null; bel.split.textContent = ""; } bk.view = "main"; txView(); txFoot(); bel.scroll.scrollTop = 0; txFade(); });
   function txLoad(id, fresh) {
     var c = bk.txc[id];
@@ -2934,11 +2949,11 @@ button.txd-row:active { background: var(--chip); }
       bk.txc[id] = j;
       var t = bk.cur === id ? bkFind(id) : null; if (!t) return;
       if (!cm.sheet.hidden) cmPast();
-      if (bk.view === "data") { txRenderData(); txFade(); } else txCard(t);
+      if (bk.view === "data") { txRenderData(); txFade(); } else if (bk.view === "same") { smData(); txMoreSet(t); } else txCard(t);
     }).catch(function (e) {
       if (!bk.txc[id] || bk.txc[id].loading) bk.txc[id] = { err: explain(e) };
       if (bk.cur === id && !cm.sheet.hidden) cmPast();
-      if (bk.cur === id && bk.view === "data") txRenderData();
+      if (bk.cur === id && (bk.view === "data" || bk.view === "same")) txDataAgain();
     });
   }
   // ---------- «Комментарии для Claude» (его слово 10.11.2026): отдельный лист по кнопке 💬 — комментарий этой операции и прежние
@@ -3035,18 +3050,21 @@ button.txd-row:active { background: var(--chip); }
     list.appendChild(r); return r;
   }
   function txIban(v) { return v.length > 12 ? v.slice(0, 4) + " " + v.slice(4, 8) + " •••• " + v.slice(-4) : v; }
-  function txRenderData() {
-    var t = bkFind(bk.cur), box = bel.data, info = t ? bk.txc[t.id] : null; if (!t) return;
-    box.textContent = "";
+  function txRenderData() { var t = bkFind(bk.cur); if (!t) return; bel.data.textContent = ""; txDataInto(t, bel.data, false); }
+  function txDataAgain() { if (bk.view === "same") smData(); else txRenderData(); }
+  var DUP_WARN = "⚠ Возможен дубль: та же сумма, дата и назначение — проверь в банке";
+  function txDataInto(t, box, batch) { // batch — экран с пачкой: переключатель правила там свой, уходит вместе с пачкой
+    var info = bk.txc[t.id];
     if (!info || info.loading || info.err) {
       var w = document.createElement("div"); w.className = "txd-wait"; w.textContent = info && info.err ? "Данные банка не загрузились: " + info.err + ". " : "Загружаю данные банка…";
-      if (info && info.err) { var rb = document.createElement("button"); rb.type = "button"; rb.className = "txd-retry"; rb.textContent = "Повторить"; rb.addEventListener("click", function () { delete bk.txc[t.id]; txRenderData(); txLoad(t.id, true); }); w.appendChild(rb); }
+      if (info && info.err) { var rb = document.createElement("button"); rb.type = "button"; rb.className = "txd-retry"; rb.textContent = "Повторить"; rb.addEventListener("click", function () { delete bk.txc[t.id]; txDataAgain(); txLoad(t.id, true); }); w.appendChild(rb); }
       box.appendChild(w); return;
     }
     // похожие того же отправителя и проверка на дубль
-    var sim = info.similar || [], yr = String(t.date).slice(0, 4);
-    var sl = txSec(box, "Раньше у этого продавца", sim.length ? sim.length + (info.similar_more ? "+, последние" : "") : "нет");
-    if (!sim.length) txRow(sl, "", "Других операций нет — впервые");
+    var inq = {}, yr = String(t.date).slice(0, 4); smList(t).forEach(function (x) { inq[x.id] = 1; });
+    var sim = (info.similar || []).filter(function (o) { return !inq[o.id]; }); // ждущие такие же стоят выше, в «В очереди»
+    var sl = !sim.length && batch ? null : txSec(box, "Раньше у этого продавца", sim.length ? sim.length + (info.similar_more ? "+, последние" : "") : "нет"); // у пачки пустой раздел не нужен: такие же стоят выше
+    if (!sim.length && sl) txRow(sl, "", "Других операций нет — впервые");
     sim.forEach(function (o) {
       var r = document.createElement("button"), d = document.createElement("span"), v = document.createElement("span"), a = document.createElement("span");
       r.type = "button"; r.className = "txd-row txd-sim";
@@ -3057,14 +3075,14 @@ button.txd-row:active { background: var(--chip); }
       if (bkFind(o.id)) r.addEventListener("click", function () { txOpen(o.id, true); }); else r.disabled = true;
       sl.appendChild(r);
     });
-    smRuleRow(t, box);
+    if (!batch) smRuleRow(t, box);
     var dup = info.dup, ok = document.createElement("div"), refs = dup && dup.refs ? dup.refs : [];
     ok.className = "txd-ok" + (!dup ? " none" : dup.verdict === "possible" ? " warn" : "");
     ok.textContent = !dup ? "Дубли не проверены: у операции нет отправителя" :
-      dup.verdict === "possible" ? "⚠ Возможен дубль: та же сумма, дата и назначение — проверь в банке" :
+      dup.verdict === "possible" ? DUP_WARN :
       dup.verdict === "differs" ? "✓ Вероятно, разные платежи: та же сумма и дата" + (refs.length ? " у " + refs.join(", ") : "") + " — другой референс или назначение" :
       "✓ Дублей нет: другой операции на эту сумму в этот день от отправителя нет";
-    box.appendChild(ok);
+    if (!(batch && dup && dup.verdict === "possible")) box.appendChild(ok); // у пачки предупреждение о дубле — над списком
     // из банка — как пришло, не меняется
     var bf = info.bank || {}, bl = txSec(box, "Из банка", "как пришло");
     txRow(bl, t.amount > 0 ? "Плательщик" : "Получатель", bf.counterparty || "—");
