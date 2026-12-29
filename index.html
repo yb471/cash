@@ -381,6 +381,7 @@ body.tab-bank #bankPage { display: flex; }
 .bk-undo .t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; } /* категория, под ней продавец — длинное имя не прячет второе */
 .bk-undo .t > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bk-undo .t b { color: var(--fg); font-weight: 600; font-size: calc(15 * var(--u)); }
+.bk-undo .t b.two { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.12; } /* и без названия категории не вошло — в две строки */
 .bk-undo .t small { color: var(--muted); font-size: calc(12.5 * var(--u)); }
 .bk-undo button { flex: none; height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--accent); font: inherit; font-size: calc(15 * var(--u)); font-weight: 700; }
 .bk-undo button:active { background: var(--chip); }
@@ -1183,7 +1184,7 @@ button.txd-row:active { background: var(--chip); }
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "235"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var APP_VERSION = "236"; // совпадает с номером кэша в sw.js — видно в меню «…»
   var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
@@ -2074,14 +2075,28 @@ button.txd-row:active { background: var(--chip); }
     bu.box.style.top = open ? b.offsetTop + 8 + "px" : "auto"; bu.box.classList.toggle("in-sheet", open);
     bu.box.style.bottom = open ? "auto" : (r.height ? window.innerHeight - r.top + 8 : 16) + "px";
     bel.sheet.classList.toggle("undo-on", open);
+    bkUndoFit();
+  }
+  // пара не входит в строку — как в списке: без названия категории (значок его заменяет); не вошло и так — в две строки.
+  // Мерка при каждой постановке: в листе плашка уже, чем над меню
+  function bkUndoFit() {
+    var b = bu.t.querySelector("b"), cut = function () { return b.scrollWidth > b.clientWidth + 1; };
+    if (!undo || !b || bu.box.hidden) return;
+    b.className = ""; b.textContent = undo.full;
+    if (!undo.fit || !cut()) return;
+    if (undo.short) b.textContent = undo.short;
+    if (cut()) { b.className = "two"; if (!bel.sheet.hidden) bu.box.style.top = parseFloat(bu.box.style.top) - 4 + "px"; } // в листе выше на 4 px — имя продавца под плашкой свободно
   }
   function bkUndoShow(t, d, prev, reopen) { // d — решение {category, subcategory, parts} или null (снята)
     if (!document.body.classList.contains("tab-bank")) return; // успел уйти из раздела — решение просто уйдет через 4 с
     if (undo) clearTimeout(undo.timer);
     undo = { id: t.id, prev: prev, reopen: reopen, until: Date.now() + UNDO_MS };
-    bu.t.textContent = ""; var b = document.createElement("b"); b.textContent = d && d.category ? "✓ " + decText(d) : "Категория снята"; bu.t.appendChild(b);
+    var has = !!(d && d.category), sh = has && d.category !== SPLIT ? decShort(d) : "";
+    undo.full = has ? "✓ " + decText(d) : "Категория снята"; undo.fit = has; undo.short = sh ? "✓ " + sh : "";
+    bu.t.textContent = ""; var b = document.createElement("b"); b.textContent = undo.full; bu.t.appendChild(b);
     var who = txName(t); if (who) { var sm = document.createElement("small"); sm.textContent = who; bu.t.appendChild(sm); }
     bu.box.hidden = true; void bu.box.offsetWidth; bkUndoPlace(); bu.box.hidden = false; // заново — полоска времени с начала
+    bkUndoFit();
     undo.timer = setTimeout(bkUndoHide, UNDO_MS);
   }
   document.addEventListener("visibilitychange", function () { if (undo && Date.now() > undo.until) bkUndoHide(); }); // iOS держал таймер во сне
