@@ -435,8 +435,9 @@ body.locked .bk-undo { display: none; }
 .bk-empty b { display: block; color: var(--plus); font-size: calc(17 * var(--u)); margin-bottom: 4px; }
 /* лист операции (его слово 05.11.2026, версия 104; аудит — его «да» 08.11.2026, версия 109): сверху очередь «N из M» с полоской;
    шапка одной строкой — логотип, имя, «день, дата · тип из банка», сумма справа (расход обычным цветом, доход зеленым);
-   под ней до трех строк без плашки — назначение, почему подсказка Claude, «Раньше N раз: категория» или «Возможен дубль»
-   с входом в «Подробнее»; сетка 13 категорий в его порядке — касание сохраняет (4 с «Отменить»), по выбранной — снимает;
+   шапка закреплена, под ней прокручивается выбор (версия 235, его «да» 29.12.2026): «Предложение» — категория подсказки и
+   ее подкатегории, «Раньше у этого продавца» — до двух готовых пар, «Все категории» — список в его порядке с раскрытием
+   на месте, «Разделить»; касание только выбирает (то же еще раз — снимает), над кнопками — что будет сохранено;
    внизу «💬», «Пропустить», «✓ Принять»; «Подробнее» — прошлые платежи отправителя с категориями, дубли, поля банка */
 .sheet-body.tx-body { --tile: color-mix(in srgb, var(--fg) 5%, var(--surface)); display: flex; flex-direction: column; overflow: hidden; padding: 10px 0 0; max-height: calc(100% - env(safe-area-inset-top, 0px) - 6px); border-radius: 28px 28px 0 0; }
 .tx-body .sheet-head.tx-top { position: static; flex: none; gap: 12px; padding: 8px 12px 8px 18px; font-weight: 400; font-size: inherit; }
@@ -462,7 +463,7 @@ body.locked .bk-undo { display: none; }
 .ava img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #FFFFFF; } /* картинка ставится только уже загруженной — без проявления */
 .ava.lg { box-shadow: 0 0 0 1px var(--line); }
 /* шапка: логотип на две строки; имя и сумма — первая строка, «день, дата · тип» — вся ширина под ними (длинная сумма не сжимает дату) */
-.tx-who { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ava n amt" "ava m m"; column-gap: 12px; align-items: start; padding-top: 2px; }
+.tx-who { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ava n amt" "ava m m"; column-gap: 12px; align-items: start; flex: none; padding: 2px 18px 10px; border-bottom: 1px solid var(--line); } /* закреплена: что размечаю, видно всегда (версия 235) */
 .tx-who .ava { grid-area: ava; align-self: center; } .tx-who .n { grid-area: n; } .tx-who .tx-amt { grid-area: amt; } .tx-who .tx-meta { grid-area: m; }
 .tx-who .n { font-weight: 700; font-size: calc(17 * var(--u)); line-height: 1.2; letter-spacing: -.01em; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .tx-amt { padding-top: 1px; font-size: calc(21 * var(--u)); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -473,41 +474,47 @@ body.locked .bk-undo { display: none; }
 .bk-undo.in-sheet { left: 12px; right: 58px; width: auto; transform: none; animation: undofade .18s ease-out; }
 @keyframes undofade { from { opacity: 0; } to { opacity: 1; } }
 .txd-retry { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; text-align: left; }
-/* сетка категорий: две колонки, при крупном системном тексте — сама одна */
-.tx-ctx { display: flex; flex-direction: column; gap: 5px; margin: 12px 0 14px; padding-left: 0; /* от края логотипа: место под ним не пустует (его слово 13.11.2026) */ font-size: calc(14 * var(--u)); line-height: 1.3; }
+/* выбор категории (его «да» 29.12.2026 на макет, версия 235): сверху «Предложение» — категория подсказки и сразу ее
+   подкатегории (исправить — одно касание); «Раньше у этого продавца» — до двух готовых пар; «Все категории» — один список в
+   его порядке, по одной в ряд (его слово 10.11.2026), раскрытие на месте; подкатегории — сетка в два столбца (при крупном
+   системном тексте — сама в один); над кнопками — что будет сохранено. Выбор и сохранение раздельно (его слово 10.11.2026) */
+.tx-ctx { display: flex; flex-direction: column; gap: 5px; margin: 8px 2px 4px; padding-left: 0; /* от края логотипа: место под ним не пустует (его слово 13.11.2026) */ font-size: calc(14 * var(--u)); line-height: 1.3; }
 .tx-ctx:empty { display: none; }
 .tx-ctx .q { color: var(--fg); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; } .tx-ctx .q.about { -webkit-line-clamp: 3; line-clamp: 3; } /* строка Claude «что это» — до 3 строк */
 .tx-ctx .pur { color: var(--fg); overflow-wrap: anywhere; }
-.tx-ctx .hs { display: flex; align-items: baseline; gap: 6px; max-width: 100%; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; text-align: left; }
-.tx-ctx .hs > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tx-ctx .hs > span:empty { display: none; }
-.tx-ctx .hs b { flex: none; white-space: nowrap; } /* «Подробнее ›» не обрезается — сокращается текст перед ним */
-.tx-ctx .hs b { color: var(--accent); font-weight: 600; } .tx-ctx .hs.warn, .tx-ctx .hs.warn b { color: var(--warn); font-weight: 600; }
-.tx-grid { display: grid; grid-template-columns: 1fr; gap: 6px; } /* по одной в ряд (его слово 10.11.2026): название целиком, строка подкатегорий — под своей плиткой */
-.tx-grid > .tx-tile { min-height: 46px; padding: 6px 30px 6px 8px; font-size: calc(15 * var(--u)); } .tx-grid > .tx-splittile { padding: 6px 12px; }
-.tx-grid > .tx-tile.tx-tile::after { top: 50%; right: 14px; transform: translateY(-50%); font-size: 15px; } /* ✓ / ✦ — справа по центру, как в списках; у плитки с подкатегориями — перед «›» */
-.tx-grid > .tx-tile:has(.chev) { padding-right: 52px; } .tx-grid > .tx-tile:has(.chev)::after { right: 30px; } .tx-grid > .tx-tile .chev { right: 12px; }
+.tx-sec { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 14px 4px 6px; color: var(--muted); font-size: calc(13 * var(--u)); }
+.tx-sec:first-child { margin-top: 10px; }
+.tx-more { flex: none; max-width: 72%; margin: -12px -4px; padding: 12px 4px; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-tap-highlight-color: transparent; }
+.tx-more.warn { color: var(--warn); }
+.tx-card { border-radius: 16px; background: var(--tile); }
+.tx-card.sg { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+.tx-card.sp { margin-top: 8px; } .tx-card.sp .tx-row { border-radius: 16px; color: var(--muted); }
+.tx-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 6px 12px 6px 8px; border: 0; border-radius: 0; background: none; color: var(--fg); font: inherit; font-size: calc(15.5 * var(--u)); font-weight: 500; line-height: 1.2; text-align: left; -webkit-tap-highlight-color: transparent; transition: background-color .12s; }
+.tx-row .e { flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); display: flex; align-items: center; justify-content: center; font-size: 18px; line-height: 1; }
+.tx-row .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tx-row .t small { display: block; margin-top: 2px; color: var(--muted); font-size: calc(13 * var(--u)); font-weight: 500; } .tx-row .t small.ok { color: var(--accent); font-weight: 600; }
+.tx-row .r { flex: none; color: var(--muted); font-size: calc(14 * var(--u)); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; transition: transform .15s; }
+.tx-row .r.mk { color: var(--accent); font-size: calc(16 * var(--u)); font-weight: 700; } /* ✦ — подсказка, ✓ — выбрана */
+.tx-row.open .t { font-weight: 600; } .tx-row.open .r.chev { transform: rotate(90deg); color: var(--accent); }
+.tx-row.on { border-radius: 14px; background: var(--accent); color: var(--accent-fg); } .tx-row.on .r, .tx-row.on .t small { color: inherit; } .tx-row.on .e { box-shadow: none; }
+button.tx-row:active { background: color-mix(in srgb, var(--accent) 14%, transparent); } button.tx-row.on:active { background: var(--accent); }
+.tx-list { border-radius: 16px; background: var(--tile); overflow: hidden; }
+.tx-list > .tx-it + .tx-it { border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.tx-hist { display: flex; flex-direction: column; gap: 6px; }
+.tx-hist .tx-row { border-radius: 14px; background: var(--tile); } .tx-hist .tx-row.on { background: var(--accent); }
+.tx-pick { display: flex; flex-wrap: wrap; align-items: center; min-height: 20px; padding: 0 6px; font-size: calc(14.5 * var(--u)); font-weight: 600; line-height: 1.3; white-space: nowrap; } .tx-pick[hidden] { display: none; }
+.tx-pick .c { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: pre; } /* пара не входит в строку — подкатегория уходит на вторую */
+.tx-pick .s { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.tx-pick.no { color: var(--muted); font-weight: 400; }
 #txMain [hidden] { display: none !important; }
 .tx-tile { position: relative; display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 7px 10px 7px 8px; border: 0; border-radius: 14px; background: var(--tile); color: var(--fg); font: inherit; font-size: calc(14 * var(--u)); line-height: 1.18; font-weight: 500; text-align: left; -webkit-tap-highlight-color: transparent; transition: transform .12s, background-color .12s; }
 .tx-tile .e { flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); display: flex; align-items: center; justify-content: center; font-size: 19px; line-height: 1; }
 .tx-tile .nm { min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-.tx-tile:active, .tx-tile.tap { transform: scale(.97); background: color-mix(in srgb, var(--accent) 20%, var(--tile)); }
-.tx-tile.sug, .tx-tile.on, .tx-tile.sug.tap { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
-.tx-tile.sug .e, .tx-tile.on .e { box-shadow: none; }
-.tx-tile.sug::after, .tx-tile.on::after { position: absolute; top: 3px; right: 6px; font-size: 11px; font-weight: 700; }
-.tx-tile.sug::after { content: "✦"; } .tx-tile.on::after { content: "✓"; font-size: 13px; }
-/* подсказка, когда выбрана другая (его слово 10.11.2026: выбор — только выбор, сохраняет кнопка) — контур и ✦ */
-.tx-tile.hint { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 80%, transparent); }
-.tx-tile.hint::after { content: "✦"; position: absolute; top: 3px; right: 6px; color: var(--accent); font-size: 11px; font-weight: 700; }
-/* сохраненная, когда выбор снят или выбрана другая — серый контур и ✓: видно, что было */
-.tx-tile.was { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--muted) 55%, transparent); }
-.tx-tile.was::after { content: "✓"; position: absolute; top: 3px; right: 6px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.tx-tile:active { transform: scale(.97); background: color-mix(in srgb, var(--accent) 20%, var(--tile)); }
 .tx-b.pri.unset { background: var(--chip); color: var(--minus); } /* снять разметку — не бирюзовой «сохранить» */
-/* подкатегории (его «да» 10.11.2026; вид — его слово 11.11.2026, версия 138): касание по категории раскрывает группу — одна карточка; подкатегории — кнопками под ее названием */
-.tx-tile .chev { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; font-weight: 700; line-height: 1; } /* в правом отступе плитки: название не теряет ширину */
-.tx-tile.on .chev, .tx-tile.sug .chev { color: inherit; }
-.tx-grid > .tx-tile.open { border-radius: 14px 14px 0 0; background: var(--tile); color: var(--fg); box-shadow: none; font-weight: 600; }
-.tx-tile.open .chev { transform: translateY(-50%) rotate(90deg); color: var(--accent); }
-.tx-subs { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; margin-top: -6px; padding: 2px 8px 8px 48px; border-radius: 0 0 14px 14px; background: var(--tile); animation: subsin .18s ease-out; } /* подкатегории — кнопки внутри карточки категории, под ее названием */
+/* подкатегории — сетка в два столбца (версия 235): Transfers — все 12 на одном экране; длинное название — на вторую строку; место под знак занято всегда — выбор не сдвигает текст */
+.tx-subs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(150 * var(--u))), 1fr)); grid-auto-rows: 1fr; gap: 6px; padding: 2px 8px 10px; }
+.tx-subs.in { animation: subsin .18s ease-out; }
 /* счета и заказы из почты к операции: карточка под строкой «что это» */
 .ic { margin: 10px 0 4px; border-radius: 14px; background: color-mix(in srgb, var(--chip) 55%, var(--surface)); padding: 10px 12px 12px; font-variant-numeric: tabular-nums; }
 .ic .h { display: flex; align-items: center; gap: 8px; font-size: calc(14 * var(--u)); } .ic .h svg { width: 17px; height: 17px; flex: none; color: var(--accent); }
@@ -531,17 +538,13 @@ body.locked .bk-undo { display: none; }
 .ml-view .re { position: absolute; top: 56px; left: 50%; width: 56px; height: 56px; margin-left: -28px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: var(--chip); color: var(--muted); } /* сбой — круглая кнопка повтора, без слов */
 @media (prefers-reduced-motion: reduce) { .ic .o.wait::before, .ml-view.wait::before { animation: none; } }
 @keyframes subsin { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-.tx-sub { position: relative; display: flex; align-items: center; min-height: 44px; padding: 6px 40px 6px 14px; border: 0; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 60%, var(--surface)), 0 1px 2px rgba(0,0,0,.06); color: var(--fg); font: inherit; font-size: calc(15 * var(--u)); font-weight: 500; line-height: 1.2; text-align: left; -webkit-tap-highlight-color: transparent; transition: background-color .12s, transform .12s; }
-.tx-sub::after { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 15px; font-weight: 700; }
-@media (prefers-color-scheme: dark) { .tx-sub { background: color-mix(in srgb, var(--fg) 13%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 30%, var(--surface)); } } /* в темной кнопка светлее карточки, а не впадина */
-.tx-sub.on, .tx-sub.sug { background: var(--accent); box-shadow: none; color: var(--accent-fg); font-weight: 600; }
-.tx-sub.on::after { content: "✓"; } .tx-sub.sug::after { content: "✦"; }
-.tx-sub.hint { box-shadow: inset 0 0 0 2px var(--accent); } .tx-sub.hint::after { content: "✦"; color: var(--accent); }
-.tx-sub.was::after { content: "✓"; color: var(--muted); }
-.tx-grid > .tx-tile:has(small) { min-height: 54px; padding-top: 8px; padding-bottom: 8px; } /* свернутая с подкатегорией — две строки свободно */
-.tx-grid .nm small { display: block; margin-top: 2px; color: var(--muted); font-size: calc(13 * var(--u)); font-weight: 500; } .tx-tile.on .nm small, .tx-tile.sug .nm small { color: inherit; opacity: .85; }
-.tx-sub:active, .tx-sub.tap { transform: scale(.98); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); } .tx-sub.on:active, .tx-sub.sug:active, .tx-sub.on.tap, .tx-sub.sug.tap { background: var(--accent); }
-.tx-splittile { grid-column: 1 / -1; justify-content: center; min-height: 46px; background: transparent; border: 1.5px dashed color-mix(in srgb, var(--line) 70%, var(--muted)); color: var(--accent); font-weight: 600; }
+.tx-sub { position: relative; display: flex; align-items: center; min-height: 44px; padding: 6px 24px 6px 10px; border: 0; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 24%, var(--surface)); color: var(--fg); font: inherit; font-size: calc(14 * var(--u)); font-weight: 500; line-height: 1.2; text-align: left; text-wrap: balance; overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; transition: background-color .12s, transform .12s; }
+@media (max-width: 380px) { .tx-sub { font-size: calc(13.5 * var(--u)); } }
+.tx-sub::after { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: calc(14 * var(--u)); font-weight: 700; }
+@media (prefers-color-scheme: dark) { .tx-sub { background: color-mix(in srgb, var(--fg) 10%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 26%, var(--surface)); } } /* в темной кнопка светлее карточки, а не впадина */
+.tx-sub.on { background: var(--accent); box-shadow: none; color: var(--accent-fg); }
+.tx-sub.on::after { content: "✓"; } .tx-sub.hint::after { content: "✦"; color: var(--accent); } .tx-sub.was::after { content: "✓"; color: var(--muted); } /* выбрана; подсказка; сохранена раньше */
+.tx-sub:active { transform: scale(.98); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); } .tx-sub.on:active { background: var(--accent); }
 /* разделение на категории (его «да» 10.11.2026): части «сумма + категория», последняя — остаток, сходится до цента */
 .tx-split { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
 .sp-h { color: var(--muted); font-size: calc(13 * var(--u)); font-weight: 600; }
@@ -732,7 +735,7 @@ button.txd-row:active { background: var(--chip); }
 .save.plus { background: var(--plus); color: #fff; }
 .save.edit { background: var(--edit); color: var(--edit-fg); }
 .save:disabled { opacity: .6; }
-@media (prefers-reduced-motion: reduce) { .tx-subs, .bk-undo, .bk-undo.in-sheet, .catwrap.shake, .sheet-back, .sheet-body, .recent-list button.new, .ptr.spin svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tx-subs.in, .bk-undo, .bk-undo.in-sheet, .catwrap.shake, .sheet-back, .sheet-body, .recent-list button.new, .ptr.spin svg { animation: none; } }
 /* остаток по записям от последнего пересчета и кнопка пересчета (его «да» 29.10.2026: сверка наличных раз в месяц) */
 /* сверка — своя карточка над формой: слева состояние (в наличии, Δ последней сверки), справа действие. Цвет сверки — фирменный
    бирюзовый, как кнопка «Записать сверку» в листе; красный и зеленый остаются за деньгами (расход, приход, Δ) */
@@ -1015,17 +1018,18 @@ button.txd-row:active { background: var(--chip); }
       <button id="txClose" type="button" aria-label="Закрыть">✕</button>
     </div>
     <div class="tx-mini" id="txMini" hidden><span class="ava" id="txMiniAva" aria-hidden="true"></span><span class="n" id="txMiniName"></span><span class="v" id="txMiniAmt"></span></div>
+    <div class="tx-who" id="txWho"><span class="ava" id="txAva" aria-hidden="true"></span><div class="n" id="txTitle"></div><span class="tx-amt" id="txAmt"></span><div class="tx-meta" id="txMeta"></div></div>
     <div class="tx-scroll" id="txScroll">
       <div id="txMain">
-        <div class="tx-who"><span class="ava" id="txAva" aria-hidden="true"></span><div class="n" id="txTitle"></div><span class="tx-amt" id="txAmt"></span><div class="tx-meta" id="txMeta"></div></div>
         <div class="tx-ctx" id="txSugg"></div>
         <div id="txDocs"></div>
-        <div class="tx-grid" id="txCats" role="group" aria-label="Категория"></div>
+        <div id="txCats" role="group" aria-label="Категория"></div>
         <div class="tx-split" id="txSplit" hidden></div>
       </div>
       <div id="txData" hidden></div>
     </div>
     <div class="tx-foot">
+      <div class="tx-pick" id="txPick" aria-live="polite" aria-atomic="true"></div>
       <div class="tx-btns">
         <button class="tx-b" id="txBackMain" type="button" hidden>‹ К категориям</button>
         <button class="tx-b" id="txCmt" type="button" aria-label="Комментарии для Claude" aria-haspopup="dialog">💬 Комментарий</button>
@@ -1179,7 +1183,7 @@ button.txd-row:active { background: var(--chip); }
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "234"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var APP_VERSION = "235"; // совпадает с номером кэша в sw.js — видно в меню «…»
   var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
@@ -1666,7 +1670,7 @@ button.txd-row:active { background: var(--chip); }
     sheet: B("txSheet"), back: B("txBack"), close: B("txClose"), title: B("txTitle"), amt: B("txAmt"), meta: B("txMeta"), sugg: B("txSugg"), docs: B("txDocs"),
     cats: B("txCats"), ok: B("txOk"), prog: B("txProg"), q: B("txQ"), pos: B("txPos"), bar: B("txBar"), ava: B("txAva"),
     main: B("txMain"), data: B("txData"), mini: B("txMini"), miniAva: B("txMiniAva"), miniName: B("txMiniName"),
-    miniAmt: B("txMiniAmt"), scroll: B("txScroll"), cmt: B("txCmt"), skip: B("txSkip"), backMain: B("txBackMain"), split: B("txSplit") };
+    miniAmt: B("txMiniAmt"), scroll: B("txScroll"), cmt: B("txCmt"), skip: B("txSkip"), backMain: B("txBackMain"), split: B("txSplit"), who: B("txWho"), pick: B("txPick") };
   var cm = { sheet: B("cmSheet"), list: B("cmList"), close: B("cmClose"), back: B("cmBack"), edit: null, gone: {} }; // «Комментарии для Claude»: edit — id в правке, gone — удаленные {id: текст} для «Вернуть»
   function bkStatus(t, kind) { bel.status.textContent = t || ""; bel.status.className = "status" + (kind ? " " + kind : ""); }
   function bkOverlay(t) { // операция с его еще не отправленными решениями поверх ответа сервера
@@ -2218,18 +2222,19 @@ button.txd-row:active { background: var(--chip); }
     if (bk.cur !== id) invStop(); // ссылки на счета — только для открытой операции
     if (!cont) { bk.sess = {}; bk.skipped = {}; bk.skipN = 0; }
     bk.cur = id; bk.view = t.category === SPLIT ? "split" : "main"; bk.sp = bk.view === "split" ? spFrom(t) : null;
-    var sg0 = bkNeeds(t) ? t.sugg : null; // раскрыта категория решения или подсказки, если у нее подкатегории
-    bk.open = t.category && t.category !== SPLIT && subsOf(t.category).length ? t.category : sg0 && subsOf(sg0.category).length ? sg0.category : null;
+    var sg0 = bkNeeds(t) ? t.sugg : null; bk.sg = sg0; // подсказка берется один раз на открытие: пришедшая позже блок на глазах не вставляет. Показана своим блоком сверху; в списке раскрыта только сохраненная категория без подсказки
+    bk.open = !sg0 && t.category && t.category !== SPLIT && subsOf(t.category).length ? t.category : null;
     bk.sel = t.category && t.category !== SPLIT ? { category: t.category, subcategory: t.subcategory || null } : null; // выбор в листе, еще не сохранен
     if (bkNeeds(t) && sg0) bk.sel = { category: sg0.category, subcategory: sg0.subcategory || null }; // ждет решения — выбрана подсказка
     bel.split.textContent = "";
     cm.edit = null; cm.gone = {};
+    bk.hist = txHist(t, sg0); // считается один раз на открытие: пока лист открыт, блок не меняется
     txFill(); bel.sheet.hidden = false;
-    var sc = bel.scroll, on = bel.cats.querySelector(".tx-tile.sug, .tx-tile.on");
+    var sc = bel.scroll, on = bel.cats.querySelector(".tx-card.sg") ? null : bel.cats.querySelector(".tx-list .tx-row.open, .tx-list .tx-row.sel"); // с предложением лист открывается с начала
     sc.scrollTop = 0;
-    if (on) { // при крупном тексте выбранная или подсказанная плитка может быть ниже края — прокрутить к ней
-      var r = on.getBoundingClientRect(), v = sc.getBoundingClientRect();
-      if (r.bottom > v.bottom) sc.scrollTop += r.bottom - v.bottom + 36;
+    if (on) { // сохраненная категория ниже края — прокрутить к ней (раскрытая — вместе с подкатегориями)
+      var r = (on.classList.contains("open") ? on.parentNode : on).getBoundingClientRect(), v = sc.getBoundingClientRect();
+      if (r.bottom > v.bottom) sc.scrollTop += Math.min(r.top - v.top - 8, r.bottom - v.bottom + 36);
     }
     txFade();
     clearTimeout(bk.txTimer); bk.txTimer = setTimeout(function () { if (bk.cur === id && !bel.sheet.hidden) txLoad(id, false); }, 400); // быстрый разбор — без лишних запросов
@@ -2237,7 +2242,7 @@ button.txd-row:active { background: var(--chip); }
   }
   function txFill() {
     var t = bkFind(bk.cur); if (!t) { txClose(); return; }
-    var sg = bkNeeds(t) ? t.sugg : null, nm = txName(t), k;
+    var sg = bkNeeds(t) ? bk.sg : null, nm = txName(t), k;
     // очередь: «N из M» — сколько разобрано в этот заход плюс сколько осталось (пропущенные остаются в «осталось»)
     var pend = txPending(), done = 0, inQ = bkNeeds(t);
     for (k in bk.sess) { var x = bkFind(Number(k)); if (x && !bkNeeds(x)) done++; }
@@ -2255,9 +2260,7 @@ button.txd-row:active { background: var(--chip); }
     bel.meta.appendChild(document.createTextNode(wd + shortDate(t.date) + (txKind(t) ? " · " + txKind(t) : "")));
     if (t.status === "PDNG") { var st = document.createElement("span"); st.className = "pend"; st.textContent = "в ожидании"; bel.meta.appendChild(document.createTextNode(" · ")); bel.meta.appendChild(st); }
     txCard(t); txDocs(t);
-    // 13 категорий в его порядке; выбранная — ✓, подсказанная — ✦, обе залиты бирюзой; у категорий с подкатегориями — «›»
-    txGrid(bel.cats, bk.sel, sg, bk.open, txSelect, function (c) { bk.open = c; txFill(); txReveal(bel.cats); }, true,
-      t.category && t.category !== SPLIT && !bkNeeds(t) ? { category: t.category, subcategory: t.subcategory || null } : null);
+    var st0 = bel.scroll.scrollTop; txPicker(t, sg); bel.scroll.scrollTop = st0; // перерисовка выбора прокрутку не сдвигает
     if (bk.view === "split" && !bel.split.childNodes.length) spRender(); // поле суммы в работе не перерисовывается ответом сервера
     txView(); txFoot(); txFade();
   }
@@ -2273,19 +2276,23 @@ button.txd-row:active { background: var(--chip); }
       var pu = txPurpose(t); if (pu) add("q", "«" + pu + "»");
       if (pur) add("pur", "↺ За покупку " + shortDate(pur.date) + " · " + money(pur.amount, pur.currency) + " · " + (pur.category ? (pur.category === SPLIT ? splitLabel(pur.parts) : decText(pur)) : "без категории"));
     }
-    // последняя строка — на месте с открытия: «Подробнее ›», перед ним — дубль, или сколько раз было раньше, или «Новый продавец»
-    var sim = info && info.similar ? info.similar : null, dup = info && info.dup;
-    var h = document.createElement("button"), ht = document.createElement("span"), hb = document.createElement("b"); h.type = "button"; h.className = "hs"; h.addEventListener("click", txShowData);
-    if (dup && dup.verdict === "possible") { h.className = "hs warn"; ht.textContent = "⚠ Возможен дубль ·"; }
-    else { // сколько раз было раньше (его слово 13.11.2026), по ключу продавца; 0 — продавец впервые; число — сразу из списка (seen),
-      // а не из дозагрузки «Подробнее»: строка не прыгает; прежний сервер без seen — из «Подробнее»
-      var hasSeen = typeof t.seen === "number", cnt = hasSeen ? t.seen : sim ? sim.length : null;
-      if (cnt !== null) {
-        var w10 = cnt % 10, w100 = cnt % 100, word = w10 >= 2 && w10 <= 4 && (w100 < 10 || w100 >= 20) ? " раза" : " раз";
-        ht.textContent = cnt ? "Раньше " + cnt + (!hasSeen && info.similar_more ? "+" : "") + word + " ·" : "Новый продавец ·";
-      }
-    }
-    hb.textContent = "Подробнее ›"; h.appendChild(ht); h.appendChild(hb); c.appendChild(h);
+    txMoreSet(t);
+  }
+  // вход в «Подробнее» — справа в заголовке первого блока выбора, на месте с открытия: дубль, или сколько раз продавец был раньше
+  // (его слово 13.11.2026; число — сразу из списка (seen), а не из дозагрузки: строка не прыгает; прежний сервер без seen — из
+  // «Подробнее»), или «Новый продавец»
+  function txMoreText(t, short) { // short — кнопка стоит в заголовке «Раньше у этого продавца»: слово «Раньше» не повторять
+    var info = bk.txc[t.id], sim = info && info.similar ? info.similar : null, dup = info && info.dup;
+    if (dup && dup.verdict === "possible") return { warn: true, text: "⚠ Возможен дубль ›" };
+    var hasSeen = typeof t.seen === "number", cnt = hasSeen ? t.seen : sim ? sim.length : null;
+    if (cnt === null) return { text: "Подробнее ›" };
+    return { text: (cnt ? (short ? "" : "Раньше ") + cnt + (!hasSeen && info.similar_more ? "+" : "") + " " + txTimes(cnt) : "Новый продавец") + " ›" };
+  }
+  function txTimes(n) { var w10 = n % 10, w100 = n % 100; return w10 >= 2 && w10 <= 4 && (w100 < 10 || w100 >= 20) ? "раза" : "раз"; }
+  function txMoreSet(t) {
+    var b = bel.cats.querySelector(".tx-more"); if (!b) return;
+    var nx = b.parentNode.nextElementSibling, m = txMoreText(t, !!nx && nx.classList.contains("tx-hist"));
+    b.textContent = m.text; b.className = "tx-more" + (m.warn ? " warn" : ""); b.setAttribute("aria-label", txMoreText(t).text.replace(" ›", ""));
   }
   // счета и заказы из почты (t.docs, данные сервера): строки из писем — чужой текст, только через textContent.
   // Файл открывается ссылкой на 300 с (invoice_url): standalone на iPhone не дает window.open после await, поэтому
@@ -2435,10 +2442,10 @@ button.txd-row:active { background: var(--chip); }
     bel.backMain.textContent = split ? "‹ Одна категория" : "‹ К категориям";
     bel.cmt.hidden = data || split;
     bel.skip.hidden = split || !needs || !others;
-    var a = txAct(t), em = bk.sel && a.ready && (a.act === "accept" || a.act === "save") ? " " + txEm(catSplit(bk.sel.category).em) : "";
+    var a = txAct(t);
     bel.ok.hidden = data ? true : split ? false : a.act === "none";
     bel.ok.disabled = split ? !spValid().ok : !a.ready; // ждет решения и ничего не выбрано — кнопка на месте, неактивна (низ не прыгает)
-    bel.ok.textContent = split ? spOkText() : !a.ready ? "Сохранить" : a.act === "accept" ? "✓ Принять" + em : a.act === "clear" ? "Снять категорию" : "✓ Сохранить" + em;
+    bel.ok.textContent = split ? spOkText() : !a.ready ? "Сохранить" : a.act === "accept" ? "✓ Принять" : a.act === "clear" ? "Снять категорию" : "✓ Сохранить";
     bel.ok.className = "tx-b pri" + (!split && a.act === "clear" ? " unset" : "");
     bel.ok.setAttribute("aria-label", split ? spOkText() : a.act === "accept" ? "Принять подсказку: " + decText(bk.sel) : a.act === "clear" ? "Снять категорию" :
       bk.sel && a.ready ? "Сохранить: " + decText(bk.sel) : "Сначала выбери категорию");
@@ -2447,6 +2454,21 @@ button.txd-row:active { background: var(--chip); }
     bel.cmt.className = "tx-b" + (ic ? " icon" : "") + (has ? " has" : ""); // точка — у операции есть комментарий
     bel.cmt.textContent = ic ? "💬" : "💬 Комментарий";
     bel.cmt.setAttribute("aria-label", has ? "Комментарии для Claude: у операции есть" : "Комментарии для Claude");
+    // что будет сохранено — всегда на виду над кнопками (версия 235); длинная пара переносится на вторую строку
+    var pk = bel.pick, sel = bk.sel, d = sel || (t.category === SPLIT ? t : null), pc, ps = "", no = false;
+    if (!d) { no = true; pc = "Категория не выбрана"; }
+    else if (d.category === SPLIT) pc = decText(d);
+    else {
+      var p = catSplit(d.category); no = !selDone(d);
+      var two = no || !!d.subcategory; // разделитель — в конце первой части: при переносе вторая строка начинается с названия
+      pc = (p.em ? txEm(p.em) + " " : "") + p.nm + (two ? " · " : ""); ps = two ? (no ? "подкатегория не выбрана" : d.subcategory) : "";
+    }
+    pk.hidden = data || split;
+    var sig = (no ? "0" : "1") + pc + "\n" + ps;
+    if (pk._sig !== sig) { // то же самое не пересобирается: строку озвучивает aria-live
+      pk._sig = sig; pk.textContent = ""; pk.className = "tx-pick" + (no ? " no" : "");
+      [["c", pc], ["s", ps]].forEach(function (x) { if (!x[1]) return; var e = document.createElement("span"); e.className = x[0]; e.textContent = x[1]; pk.appendChild(e); });
+    }
   }
   function txFade() { var sc = bel.scroll; sc.classList.toggle("more", sc.scrollTop + sc.clientHeight < sc.scrollHeight - 4); }
   // следующая: неразобранная ниже по списку, потом сверху; пропущенные — в конце, по порядку пропуска
@@ -2473,17 +2495,16 @@ button.txd-row:active { background: var(--chip); }
   function selSame(a, b) { return (a ? a.category : null) === (b ? b.category : null) && ((a && a.subcategory) || null) === ((b && b.subcategory) || null); }
   // что сделает кнопка листа: {act: accept | save | clear | none, ready}
   function txAct(t) {
-    var sel = bk.sel, needs = bkNeeds(t), sg = needs ? t.sugg : null;
+    var sel = bk.sel, needs = bkNeeds(t), sg = needs ? bk.sg : null;
     if (needs) return { act: sg && selSame(sel, sg) ? "accept" : "save", ready: selDone(sel) };
     var changed = t.category === SPLIT ? !!sel : !selSame(sel, { category: t.category, subcategory: t.subcategory || null });
     if (!changed) return { act: "none", ready: true };
     return sel ? { act: "save", ready: selDone(sel) } : { act: "clear", ready: true };
   }
-  function txCommit(d, tile) {
+  function txCommit(d) {
     if (Date.now() < bk.okLock) return;
     var t = bkFind(bk.cur); if (!t) return;
     bk.okLock = Date.now() + 500;
-    if (tile) tile.classList.add("tap");
     setTimeout(function () {
       var here = bk.cur === t.id, wasNew = bkNeeds(t), v = { category: d.category, subcategory: d.subcategory || null, parts: d.parts || null };
       var prev = bkDecide(t.id, v, true);
@@ -2493,50 +2514,115 @@ button.txd-row:active { background: var(--chip); }
         if (nx) { bk.okLock = Date.now() + 350; txOpen(nx, true); } else txHide();
       }
       bkUndoShow(t, v.category ? v : null, prev, true);
-    }, tile ? 140 : 0);
+    }, 0);
   }
-  // сетка категорий: плитка — выбор; у категории с подкатегориями — раскрыть их строкой под плиткой (dense ставит соседнюю
-  // плитку рядом), подкатегория — выбор; sel — текущее решение, sg — подсказка, open — раскрытая категория
-  function txReveal(box) { catReveal(bel.scroll, box.querySelector(".tx-tile.open"), box.querySelector(".tx-subs"), 8); }
-  function txGrid(box, sel, sg, open, onPick, onOpen, withSplit, saved) {
-    box.textContent = "";
-    var openTile = null;
-    ((bk.data && bk.data.categories) || []).forEach(function (c) {
-      var subs = subsOf(c), b = document.createElement("button"), p = catSplit(c), e = document.createElement("span"), n = document.createElement("span");
-      var on = !!sel && sel.category === c && (!subs.length || !!sel.subcategory), isSg = !!(sg && sg.category === c);
-      var su = on && isSg && (!subs.length || sel.subcategory === sg.subcategory); // выбрана сама подсказка
-      var was = !on && !!saved && saved.category === c && (!subs.length || !!saved.subcategory);
-      var isOpen = open === c; // раскрытая — заголовок группы: выбор и подсказка видны на ее подкатегориях
-      b.type = "button"; b.className = "tx-tile" + (isOpen ? " open" : su ? " sug" : on ? " on" : isSg ? " hint" : was ? " was" : "");
-      e.className = "e"; e.textContent = txEm(p.em); e.setAttribute("aria-hidden", "true"); n.className = "nm"; n.textContent = p.nm;
-      b.appendChild(e); b.appendChild(n);
-      if (subs.length) {
-        var st = isOpen ? "" : on ? sel.subcategory : isSg && sg.subcategory ? sg.subcategory : was ? saved.subcategory : ""; // свернутая — подкатегория строкой под названием
-        if (st) { var sm = document.createElement("small"); sm.textContent = st; n.appendChild(sm); }
-        var ch = document.createElement("span"); ch.className = "chev"; ch.setAttribute("aria-hidden", "true"); ch.textContent = "›"; b.appendChild(ch);
-        b.setAttribute("aria-expanded", isOpen ? "true" : "false");
-      }
-      b.setAttribute("aria-label", p.nm + (on ? ", выбрана" + (subs.length ? ": " + sel.subcategory : ", касание снимает выбор") : "") + (isSg ? ", подсказка" : "") + (subs.length ? ", подкатегории" : ""));
-      b.addEventListener("click", function () { if (subs.length) onOpen(open === c ? null : c); else onPick(c, null, b); });
-      box.appendChild(b);
-      if (open === c) openTile = b;
+  // выбор категории (версия 235). Касание — только выбор (то же еще раз — снят), сохраняет кнопка внизу. Выбор один на весь лист:
+  // одна и та же пара отмечена везде, где видна. sel — текущий выбор, sg — подсказка, saved — что сохранено у операции
+  function txReveal(box) {
+    var r = box.querySelector(".tx-list .tx-row.open"), g = box.querySelector(".tx-list .tx-subs"); if (g) g.classList.add("in");
+    catReveal(bel.scroll, r, g, 8);
+    if (r) { var up = r.getBoundingClientRect().top - bel.scroll.getBoundingClientRect().top - 8; if (up < 0) bel.scroll.scrollTop += up; } // свернулась категория выше — строка не уходит за верхний край
+  }
+  function txCatRow(tag, c, text, right, rcls) { // строка категории: значок, название (или свой текст), справа — знак, счетчик или «›»
+    var r = document.createElement(tag), p = catSplit(c), e = document.createElement("span"), n = document.createElement("span");
+    if (tag === "button") r.type = "button";
+    r.className = "tx-row"; e.className = "e"; e.textContent = txEm(p.em); e.setAttribute("aria-hidden", "true"); n.className = "t"; n.textContent = text || p.nm;
+    r.appendChild(e); r.appendChild(n);
+    if (right) { var x = document.createElement("span"); x.className = "r" + (rcls ? " " + rcls : ""); x.textContent = right; x.setAttribute("aria-hidden", "true"); r.appendChild(x); }
+    return r;
+  }
+  function txSubs(c, sel, sg, saved, onPick) { // подкатегории категории c — сетка кнопок
+    var g = document.createElement("div"); g.className = "tx-subs"; g.setAttribute("role", "group"); g.setAttribute("aria-label", "Подкатегория: " + catSplit(c).nm);
+    subsOf(c).forEach(function (x) {
+      var b = document.createElement("button"), on = !!sel && sel.category === c && sel.subcategory === x, hint = !on && !!sg && sg.category === c && sg.subcategory === x;
+      var was = !on && !hint && !!saved && saved.category === c && saved.subcategory === x;
+      b.type = "button"; b.className = "tx-sub" + (on ? " on" : hint ? " hint" : was ? " was" : ""); b.textContent = x;
+      b.setAttribute("aria-pressed", on ? "true" : "false"); if (hint) b.setAttribute("aria-label", x + ", подсказка");
+      b.addEventListener("click", function () { onPick(c, x); });
+      g.appendChild(b);
     });
-    if (openTile) {
-      sel = sel || {};
-      var row = document.createElement("div"); row.className = "tx-subs"; row.setAttribute("role", "group"); row.setAttribute("aria-label", "Подкатегория");
-      subsOf(open).forEach(function (x) {
-        var b = document.createElement("button"), on = sel.category === open && sel.subcategory === x, isSg = !!(sg && sg.category === open && sg.subcategory === x);
-        var was = !on && !!saved && saved.category === open && saved.subcategory === x;
-        b.type = "button"; b.className = "tx-sub" + (on && isSg ? " sug" : on ? " on" : isSg ? " hint" : was ? " was" : ""); b.textContent = x;
-        b.addEventListener("click", function () { onPick(open, x, b); });
-        row.appendChild(b);
+    return g;
+  }
+  // полный список в его порядке: категория без подкатегорий — выбор; с подкатегориями — раскрыть их на месте; у свернутой
+  // с выбором — «✓ подкатегория» второй строкой; above(c) — пара уже показана залитой выше списка: здесь только ✓
+  function txList(box, sel, sg, open, onPick, onOpen, saved, above) {
+    box.textContent = "";
+    ((bk.data && bk.data.categories) || []).forEach(function (c) {
+      var subs = subsOf(c), it = document.createElement("div"), isOpen = subs.length > 0 && open === c, r;
+      var selHere = !!sel && sel.category === c && (!subs.length || !!sel.subcategory), wasHere = !selHere && !!saved && saved.category === c && (!subs.length || !!saved.subcategory);
+      it.className = "tx-it";
+      if (subs.length) {
+        r = txCatRow("button", c, null, "›", "chev");
+        var st = isOpen ? "" : selHere ? sel.subcategory : wasHere ? saved.subcategory : "";
+        if (st) { var sm = document.createElement("small"); sm.textContent = "✓ " + st; if (selHere) sm.className = "ok"; r.querySelector(".t").appendChild(sm); }
+        r.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        r.setAttribute("aria-label", catSplit(c).nm + (selHere ? ", выбрана: " + sel.subcategory : wasHere ? ", сохранена: " + saved.subcategory : "") + ", подкатегории");
+        r.addEventListener("click", function () { onOpen(isOpen ? null : c); });
+        if (isOpen) r.classList.add("open"); else if (selHere) r.classList.add("sel");
+      } else {
+        r = txCatRow("button", c, null, selHere || wasHere ? "✓" : "", selHere ? "mk" : "");
+        if (selHere) r.classList.add("sel");
+        if (selHere && !(above && above(c))) r.classList.add("on");
+        r.setAttribute("aria-pressed", selHere ? "true" : "false");
+        r.addEventListener("click", function () { onPick(c, null); });
+      }
+      it.appendChild(r);
+      if (isOpen) it.appendChild(txSubs(c, sel, sg, saved, onPick));
+      box.appendChild(it);
+    });
+  }
+  // продавец для блока «Раньше у этого продавца»: имя, как оно показано в листе, и сторона (возврат — сторона покупки)
+  function txSeller(t) { var n = txName(t); return n === "Операция" ? "" : n.toLowerCase() + "|" + (refundFrom(t) || t.amount < 0 ? "-" : "+"); }
+  // как этот продавец размечен в загруженных операциях: до двух пар «категория · подкатегория», частые первыми; пара подсказки
+  // сюда не входит — она уже в «Предложении»
+  function txHist(t, sg) {
+    var k = txSeller(t), cats = (bk.data && bk.data.categories) || [], m = {}, out = [], id;
+    if (!k) return out;
+    bkItems().forEach(function (x) {
+      if (x.id === t.id || !x.category || x.category === SPLIT || bkNeeds(x) || cats.indexOf(x.category) < 0) return;
+      var subs = subsOf(x.category); if (subs.length && subs.indexOf(x.subcategory) < 0) return;
+      if (txSeller(x) !== k) return;
+      var key = x.category + "\n" + (subs.length ? x.subcategory : ""), o = m[key] || (m[key] = { category: x.category, subcategory: subs.length ? x.subcategory : null, n: 0, last: "" });
+      o.n++; if (String(x.date) > o.last) o.last = String(x.date);
+    });
+    for (id in m) out.push(m[id]);
+    out.sort(function (a, b) { return b.n - a.n || (a.last < b.last ? 1 : a.last > b.last ? -1 : 0); });
+    return out.filter(function (x) { return !(sg && selSame(x, sg)); }).slice(0, 2);
+  }
+  function txPicker(t, sg) {
+    var box = bel.cats, sel = bk.sel, cats = (bk.data && bk.data.categories) || [], hist = bk.hist || [], more = document.createElement("button");
+    var saved = t.category && t.category !== SPLIT && !bkNeeds(t) ? { category: t.category, subcategory: t.subcategory || null } : null;
+    more.type = "button"; more.className = "tx-more"; more.addEventListener("click", txShowData); // текст — txMoreSet в конце
+    var sec = function (title) { var h = document.createElement("div"), s = document.createElement("span"); h.className = "tx-sec"; s.textContent = title; h.appendChild(s); if (more) { h.appendChild(more); more = null; } box.appendChild(h); };
+    box.textContent = "";
+    if (sg && cats.indexOf(sg.category) < 0) sg = null;
+    if (sg) { // 1. предложение — всегда первым и на одном месте: категория и сразу ее подкатегории
+      var subs = subsOf(sg.category), card = document.createElement("div"), on = !subs.length && selSame(sel, sg), head = txCatRow(subs.length ? "div" : "button", sg.category, null, on ? "✓" : "✦", "mk");
+      sec("Предложение"); card.className = "tx-card sg";
+      if (subs.length) head.classList.add("open");
+      else { if (on) head.classList.add("on"); head.setAttribute("aria-pressed", on ? "true" : "false"); head.setAttribute("aria-label", catSplit(sg.category).nm + ", подсказка"); head.addEventListener("click", function () { txSelect(sg.category, null); }); }
+      card.appendChild(head); if (subs.length) card.appendChild(txSubs(sg.category, sel, sg, saved, txSelect));
+      box.appendChild(card);
+    }
+    if (hist.length) { // 2. как размечал этого продавца раньше — готовая пара одним касанием
+      var hl = document.createElement("div"); hl.className = "tx-hist"; sec("Раньше у этого продавца");
+      hist.forEach(function (x) {
+        var hOn = selSame(sel, x), r = txCatRow("button", x.category, catSplit(x.category).nm + (x.subcategory ? " · " + x.subcategory : ""), x.n + " " + txTimes(x.n) + (hOn ? " ✓" : ""));
+        if (hOn) r.classList.add("on"); r.setAttribute("aria-pressed", hOn ? "true" : "false"); r.setAttribute("aria-label", r.querySelector(".t").textContent + ", " + x.n + " " + txTimes(x.n));
+        r.addEventListener("click", function () { txSelect(x.category, x.subcategory); });
+        hl.appendChild(r);
       });
-      openTile.after(row);
+      box.appendChild(hl);
     }
-    if (withSplit) {
-      var sp = document.createElement("button"); sp.type = "button"; sp.className = "tx-tile tx-splittile"; sp.textContent = "✂ Разделить на несколько категорий";
-      sp.addEventListener("click", spStart); box.appendChild(sp);
-    }
+    var list = document.createElement("div"); list.className = "tx-list"; sec("Все категории"); // 3. полный список — порядок постоянный
+    txList(list, sel, sg, bk.open, txSelect, function (c) { bk.open = c; txFill(); if (c) txReveal(bel.cats); }, saved,
+      function (c) { return (!!sg && sg.category === c) || hist.some(function (x) { return x.category === c && !x.subcategory; }); });
+    box.appendChild(list);
+    var sc = document.createElement("div"), sr = document.createElement("button"), se = document.createElement("span"), stx = document.createElement("span"), sch = document.createElement("span");
+    sc.className = "tx-card sp"; sr.type = "button"; sr.className = "tx-row"; se.className = "e"; se.textContent = "✂"; se.setAttribute("aria-hidden", "true");
+    stx.className = "t"; stx.textContent = "Разделить на несколько категорий"; sch.className = "r"; sch.textContent = "›"; sch.setAttribute("aria-hidden", "true");
+    sr.appendChild(se); sr.appendChild(stx); sr.appendChild(sch); sr.addEventListener("click", spStart); sc.appendChild(sr); box.appendChild(sc);
+    txMoreSet(t);
   }
   // ---------- разделение (его «да» 10.11.2026): части «сумма + категория», последняя часть — остаток, до цента ----------
   bk.sp = null; // {parts: [{a: текст суммы, category, subcategory}], pick: номер части, для которой выбирается категория, open}
@@ -2548,7 +2634,7 @@ button.txd-row:active { background: var(--chip); }
   function spCents(v) { return Math.round(parseAmount(v) * 100); }
   function spFrom(t) {
     if (t.category === SPLIT && t.parts && t.parts.length >= 2) return { parts: t.parts.map(function (x, i) { return { a: i < t.parts.length - 1 ? spFmt(Math.round(Math.abs(x.amount) * 100)) : "", category: x.category, subcategory: x.subcategory || null }; }), pick: null, open: null };
-    var sg = bkNeeds(t) ? t.sugg : null, f = t.category && t.category !== SPLIT ? { category: t.category, subcategory: t.subcategory || null } : sg ? { category: sg.category, subcategory: sg.subcategory || null } : { category: null, subcategory: null };
+    var sg = bkNeeds(t) ? bk.sg : null, f = t.category && t.category !== SPLIT ? { category: t.category, subcategory: t.subcategory || null } : sg ? { category: sg.category, subcategory: sg.subcategory || null } : { category: null, subcategory: null };
     return { parts: [{ a: "", category: f.category, subcategory: f.subcategory }, { a: "", category: null, subcategory: null }], pick: null, open: null };
   }
   function spCalc() {
@@ -2584,14 +2670,14 @@ button.txd-row:active { background: var(--chip); }
   function spRender() {
     var t = bkFind(bk.cur), sp = bk.sp, box = bel.split; if (!t || !sp) return;
     box.textContent = "";
-    if (sp.pick !== null && sp.parts[sp.pick]) { // категория для части — та же сетка с подкатегориями
+    if (sp.pick !== null && sp.parts[sp.pick]) { // категория для части — тот же список с подкатегориями
       var part = sp.parts[sp.pick], back = document.createElement("button");
       back.type = "button"; back.className = "sp-back"; back.textContent = "‹ Часть " + (sp.pick + 1) + " из " + sp.parts.length + ": категория";
       back.addEventListener("click", function () { sp.pick = null; spRender(); txFoot(); });
-      var g = document.createElement("div"); g.className = "tx-grid"; g.setAttribute("role", "group"); g.setAttribute("aria-label", "Категория части");
+      var g = document.createElement("div"); g.className = "tx-list"; g.setAttribute("role", "group"); g.setAttribute("aria-label", "Категория части");
       box.appendChild(back); box.appendChild(g);
-      txGrid(g, part, null, sp.open, function (c, sub) { part.category = c; part.subcategory = sub; sp.pick = null; sp.open = null; spRender(); txFoot(); bel.scroll.scrollTop = 0; },
-        function (c) { sp.open = c; spRender(); txReveal(bel.split); }, false);
+      txList(g, part, null, sp.open, function (c, sub) { part.category = c; part.subcategory = sub; sp.pick = null; sp.open = null; spRender(); txFoot(); bel.scroll.scrollTop = 0; },
+        function (c) { sp.open = c; spRender(); if (c) txReveal(bel.split); }, null, null);
       return;
     }
     var cur = SYM[t.currency] || t.currency, h = document.createElement("div");
@@ -2643,15 +2729,15 @@ button.txd-row:active { background: var(--chip); }
     if (!spValid().ok) return;
     var t = bkFind(bk.cur), sign = t.amount < 0 ? -1 : 1, c = spCalc(), ps = bk.sp.parts;
     var parts = ps.map(function (x, i) { return { amount: sign * (i < ps.length - 1 ? spCents(x.a) : c.rest) / 100, category: x.category, subcategory: x.subcategory || null }; });
-    txCommit({ category: SPLIT, parts: parts }, null);
+    txCommit({ category: SPLIT, parts: parts });
   }
   bel.ok.addEventListener("click", function () {
     var t = bkFind(bk.cur); if (!t) return;
     if (bk.view === "split") { spSave(); return; }
     var a = txAct(t);
     if (!a.ready || a.act === "none") return;
-    if (a.act === "clear") { txCommit({ category: "" }, null); return; }
-    txCommit({ category: bk.sel.category, subcategory: bk.sel.subcategory || null }, null);
+    if (a.act === "clear") { txCommit({ category: "" }); return; }
+    txCommit({ category: bk.sel.category, subcategory: bk.sel.subcategory || null });
   });
   bel.skip.addEventListener("click", function () {
     if (Date.now() < bk.okLock) return;
@@ -2665,7 +2751,7 @@ button.txd-row:active { background: var(--chip); }
   // «Похожие и данные банка»: второй вид листа; данные — с сервера по требованию, пока лист открыт — из памяти
   function txView() {
     var data = bk.view === "data", split = bk.view === "split", t = bkFind(bk.cur);
-    bel.main.hidden = data; bel.data.hidden = !data; bel.mini.hidden = !data;
+    bel.main.hidden = data; bel.data.hidden = !data; bel.mini.hidden = !data; bel.who.hidden = data;
     bel.sugg.hidden = split; bel.docs.hidden = split; bel.cats.hidden = split; bel.split.hidden = !split;
     if (data && t) {
       var nm = txName(t); txAva(bel.miniAva, nm, t.logo); bel.miniName.textContent = nm;
@@ -4245,7 +4331,7 @@ button.txd-row:active { background: var(--chip); }
     var body = sheet.querySelector(".sheet-body"), back = sheet.querySelector(".sheet-back"), sc = scroller ? sheet.querySelector(scroller) : body;
     var y0 = null, t0 = 0, dy = 0, on = false, timer = 0;
     var reset = function () { body.style.transform = body.style.transition = ""; back.style.opacity = back.style.transition = ""; }; // анимацию открытия не трогаем
-    var inHead = function (e) { return !!(e.target && e.target.closest && e.target.closest(".sheet-head, .tx-mini")); };
+    var inHead = function (e) { return !!(e.target && e.target.closest && e.target.closest(".sheet-head, .tx-mini, .tx-who")); };
     body.addEventListener("touchstart", function (e) {
       if (timer) { clearTimeout(timer); timer = 0; reset(); } // новое касание во время отъезда или возврата
       y0 = e.touches.length === 1 && (inHead(e) || sc.scrollTop <= 0) ? e.touches[0].clientY : null; t0 = Date.now(); dy = 0; on = false;
