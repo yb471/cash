@@ -1208,7 +1208,7 @@ button.txd-row:active { background: var(--chip); }
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "238"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var APP_VERSION = "239"; // совпадает с номером кэша в sw.js — видно в меню «…»
   var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
@@ -1258,7 +1258,7 @@ button.txd-row:active { background: var(--chip); }
     if (v !== ls("cash_token")) { ls("cash_who", null); document.body.classList.remove("solo"); } // другой код — чей он, скажет init
     if (v) { // на телефоне был другой код — неотправленное прежнего пользователя не уйдет на чужой счет
       var tag = v.slice(0, 12), was = ls("cash_code");
-      if (was && was !== tag) { state.queue = []; ls("cash_queue", null); ls("bank_queue", null); if (typeof bk !== "undefined" && bk) bk.queue = []; }
+      if (was && was !== tag) { state.queue = []; ls("cash_queue", null); ls("bank_queue", null); ls("bank_rule_queue", null); if (typeof bk !== "undefined" && bk) { bk.queue = []; bk.rq = []; } }
       ls("cash_code", tag);
     }
     ls("cash_token", v);
@@ -1466,8 +1466,9 @@ button.txd-row:active { background: var(--chip); }
   function renderAll() { renderTpl(); renderSign(); renderCur(); renderCats(); renderDate(); renderEdit(); renderQueue(); renderBal(); }
 
   // ---------- the function in Supabase ----------
+  var ruleSeq = 0; // растет с каждым ответом bank_rule: список, запрошенный раньше, несет правила старее тех, что на экране (версия 239)
   function api(action, payload, ms) {
-    var t = token();
+    var t = token(), rs = ruleSeq;
     if (!t) return Promise.reject({ code: "no_token" });
     var ctrl = typeof AbortController === "function" ? new AbortController() : null;
     var tm = ctrl ? setTimeout(function () { ctrl.abort(); }, ms || 30000) : null; // выгрузка из банка ждет дольше
@@ -1477,6 +1478,7 @@ button.txd-row:active { background: var(--chip); }
         return r.text().then(function (txt) {
           var j = {}; try { j = txt ? JSON.parse(txt) : {}; } catch (e) { j = { error: txt.slice(0, 160) }; }
           if (!r.ok) throw { code: r.status === 401 ? "unauthorized" : r.status === 429 ? "rate" : r.status === 400 ? "bad" : r.status === 404 ? "gone" : "server", message: j.error || ("HTTP " + r.status) };
+          if (j && typeof j === "object") Object.defineProperty(j, "_rs", { value: rs }); // не перечислимое: в кэш телефона не пишется
           return j;
         });
       }, function (e) { if (tm) clearTimeout(tm); throw { code: "network", message: String(e && e.message || e) }; });
@@ -2046,7 +2048,9 @@ button.txd-row:active { background: var(--chip); }
     })
       .catch(function (e) { bk.aiStarting = false; bkAiRender(); bkStatus(explain(e), "err"); });
   }
-  function bkApply(j) { connected(true); bk.cats = bk.cats.filter(function (c) { return (j.categories || []).indexOf(c) >= 0; }); bk.data = j; bk.loaded = true; bkLogoWarm(bkLogoList(j)); ls("bank_cache", j); prefs.bank = j.bank; ls("cash_prefs", prefs); bkRender(); if (!bel.sheet.hidden && bk.cur) txFill(); }
+  function bkApply(j) { connected(true);
+    if (bk.data && bk.data.rules && j._rs !== undefined && j._rs !== ruleSeq) j.rules = bk.data.rules; // список собран до последнего ответа bank_rule (решения пачки и правило уходят рядом) — правила на экране новее
+    bk.cats = bk.cats.filter(function (c) { return (j.categories || []).indexOf(c) >= 0; }); bk.data = j; bk.loaded = true; bkLogoWarm(bkLogoList(j)); ls("bank_cache", j); prefs.bank = j.bank; ls("cash_prefs", prefs); bkRender(); if (!bel.sheet.hidden && bk.cur) txFill(); }
   function bkLoad() {
     if (!token()) { bkRender(); return Promise.resolve(false); }
     return api("bank_list", { bank: prefs.bank, from: BK_FROM }).then(function (j) { bkApply(j); bkStatus("", ""); if (bk.queue.length) bkSend(); return true; })
@@ -2074,6 +2078,7 @@ button.txd-row:active { background: var(--chip); }
     for (var i = bk.rq.length - 1; i >= 0; i--) if (bk.rq[i].grp === grp) return bk.rq[i].on ? { category: bk.rq[i].category, subcategory: bk.rq[i].subcategory || null } : null;
     return (bk.data && bk.data.rules && bk.data.rules[grp]) || null;
   }
+  function ruleCan(t) { return /^(out|in)\|/.test(t.grp || ""); } // правило — только у оплаты картой; у перевода, пополнения, обмена (группа «x|…») — только пачка (версия 239)
   function rulePut(t, pair, hold) { // pair null — выключить; вернет запись и то, что она заменила (для «Отменить»)
     var was = bk.rq.filter(function (x) { return x.grp === t.grp; });
     var e = { id: t.id, grp: t.grp, on: !!pair, category: pair ? pair.category : null, subcategory: pair ? pair.subcategory || null : null, hold: hold ? Date.now() + UNDO_MS + 300 : 0 };
@@ -2095,7 +2100,7 @@ button.txd-row:active { background: var(--chip); }
     var drop = function () { var k = bk.rq.indexOf(e); if (k >= 0) bk.rq.splice(k, 1); ls("bank_rule_queue", bk.rq); };
     var o = { id: e.id, on: e.on }; if (e.on) { o.category = e.category; if (e.subcategory) o.subcategory = e.subcategory; }
     api("bank_rule", o).then(function (j) {
-      bk.rsending = false; drop();
+      bk.rsending = false; drop(); ruleSeq++;
       if (bk.data && j.rules) { bk.data.rules = j.rules; ls("bank_cache", bk.data); }
       if (bk.rq.length) { clearTimeout(bk.rtimer); bk.rtimer = setTimeout(ruleSend, 300); }
     }).catch(function (err) {
@@ -2827,20 +2832,20 @@ button.txd-row:active { background: var(--chip); }
   function smPair(x) { return x && x.sugg ? { category: x.sugg.category, subcategory: x.sugg.subcategory || null } : null; }
   function smCount() { var n = 1; if (bk.same) Object.keys(bk.same.on).forEach(function (k) { if (bk.same.on[k]) n++; }); return n; }
   function smHead(t) {
-    var sum = t.amount, n = 1; smList(t).forEach(function (x) { if (bk.same.on[x.id]) { sum += x.amount; n++; } });
+    var sum = t.amount, n = 1, mix = false; smList(t).forEach(function (x) { if (bk.same.on[x.id]) { sum += x.amount; n++; if (x.currency !== t.currency) mix = true; } });
     bel.miniName.textContent = txName(t) + " · " + n + " " + smOps(n);
-    bel.miniAmt.textContent = bkMoney(sum, t.currency); bel.miniAmt.className = "v " + (sum < 0 ? "minus" : sum > 0 ? "plus" : "");
+    bel.miniAmt.textContent = mix ? "" : bkMoney(sum, t.currency); bel.miniAmt.className = "v " + (sum < 0 ? "minus" : sum > 0 ? "plus" : ""); // разные валюты не складываются — суммы в строках
   }
   function smShow() {
     var t = bkFind(bk.cur); if (!t) return;
     var on = {}, mine = smPair(t); smList(t).forEach(function (x) { on[x.id] = !!mine && selSame(smPair(x), mine); });
-    bk.same = { on: on, rule: !!ruleOf(t.grp) }; bk.view = "same"; txView(); smRender(); txFoot(); bel.scroll.scrollTop = 0; txFade();
+    bk.same = { on: on, rule: ruleCan(t) && !!ruleOf(t.grp) }; bk.view = "same"; txView(); smRender(); txFoot(); bel.scroll.scrollTop = 0; txFade();
   }
   function smRender() {
     var t = bkFind(bk.cur), box = bel.same; if (!t || !bk.same) return; box.textContent = "";
     var mk = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
     var list = smList(t), all = list.every(function (x) { return bk.same.on[x.id]; });
-    var h = mk("div", "tx-sec"); h.appendChild(mk("span", "", "В очереди у этого продавца"));
+    var h = mk("div", "tx-sec"); h.appendChild(mk("span", "", ruleCan(t) ? "В очереди у этого продавца" : "Такие же в очереди"));
     var tg = mk("button", "tx-more", all ? "Снять все" : "Выбрать все"); tg.type = "button";
     tg.addEventListener("click", function () { list.forEach(function (x) { bk.same.on[x.id] = !all; }); smRender(); smHead(t); txFoot(); });
     h.appendChild(tg); box.appendChild(h);
@@ -2851,14 +2856,16 @@ button.txd-row:active { background: var(--chip); }
       r.appendChild(mk("span", "ck", "✓"));
       var m = mk("span", "m"), d = String(x.date), other = !me && !(mine && selSame(smPair(x), mine));
       m.appendChild(mk("b", "", Number(d.slice(8, 10)) + " " + MON[Number(d.slice(5, 7)) - 1] + (me ? " · эта" : "")));
-      var sub = other ? (x.sugg ? "✦ " + decText(smPair(x)) : "Без подсказки") : (x.about || x.account || "");
+      var pur = ruleCan(t) ? "" : txPurpose(x); // у перевода под одним именем бывает разное — назначение видно в строке (версия 239)
+      if (pur) m.appendChild(mk("small", "", pur));
+      var sub = other ? (x.sugg ? "✦ " + decText(smPair(x)) : "Без подсказки") : (pur ? "" : x.about || x.account || "");
       if (sub) m.appendChild(mk("small", other && x.sugg ? "sg" : "", sub));
       r.appendChild(m); r.appendChild(mk("span", "v" + (x.amount > 0 ? " plus" : ""), bkMoney(x.amount, x.currency)));
       if (!me) r.addEventListener("click", function () { bk.same.on[x.id] = !bk.same.on[x.id]; smRender(); smHead(t); txFoot(); });
       ul.appendChild(r);
     });
     box.appendChild(ul);
-    box.appendChild(smRule(bk.same.rule, function (v) { bk.same.rule = v; }));
+    if (ruleCan(t)) box.appendChild(smRule(bk.same.rule, function (v) { bk.same.rule = v; }));
   }
   function smRule(on, set, note) { // строка-переключатель правила; note — пара действующего правила малой строкой
     var c = document.createElement("button"), l = document.createElement("span"), sw = document.createElement("span");
@@ -2870,7 +2877,7 @@ button.txd-row:active { background: var(--chip); }
   }
   // правило в «Подробнее»: действует сразу. Пара — действующего правила; нет его — решение операции, а у ждущей — выбор в листе
   function smRuleRow(t, box) {
-    if (!t.grp) return;
+    if (!ruleCan(t)) return;
     var cur = ruleOf(t.grp), own = !bkNeeds(t) && t.category !== SPLIT ? { category: t.category, subcategory: t.subcategory || null } : bkNeeds(t) && selDone(bk.sel) ? { category: bk.sel.category, subcategory: bk.sel.subcategory || null } : null;
     if (!cur && !own) return;
     box.appendChild(smRule(!!cur, function (v) { rulePut(t, v ? own || cur : null, false); txRenderData(); }, cur ? decText(cur) : ""));
@@ -2881,7 +2888,7 @@ button.txd-row:active { background: var(--chip); }
     var v = { category: bk.sel.category, subcategory: bk.sel.subcategory || null, parts: null }, ids = [t.id];
     smList(t).forEach(function (x) { if (bk.same.on[x.id]) ids.push(x.id); });
     var items = ids.map(function (id) { var p = bkPut(id, v, true); bk.sess[id] = 1; return { id: id, prev: p }; });
-    var cur = ruleOf(t.grp), rule = (bk.same.rule ? !selSame(cur, v) : !!cur) ? rulePut(t, bk.same.rule ? v : null, true) : null; // правило уходит вместе с пачкой и с ней же отменяется
+    var cur = ruleCan(t) ? ruleOf(t.grp) : null, rule = !ruleCan(t) ? null : (bk.same.rule ? !selSame(cur, v) : !!cur) ? rulePut(t, bk.same.rule ? v : null, true) : null; // правило уходит вместе с пачкой и с ней же отменяется
     bkPutDone();
     bk.view = "main"; bk.same = null; var nx = txNext(t.id);
     if (nx) { bk.okLock = Date.now() + 350; txOpen(nx, true); } else txHide();
@@ -4597,7 +4604,7 @@ button.txd-row:active { background: var(--chip); }
   if (!token()) token(null); // старые записи без кода не показываем
   applyWho();
   renderAll();
-  if (token()) { el.amount.focus(); refreshInit().then(function () { flushQueue(); if (bk.queue.length) bkSend(); }); } else { showSetup(""); }
+  if (token()) { el.amount.focus(); refreshInit().then(function () { flushQueue(); if (bk.queue.length) bkSend(); if (bk.rq.length) ruleSend(); }); } else { showSetup(""); }
 
   if ("serviceWorker" in navigator) {
     var hadSw = !!navigator.serviceWorker.controller;
