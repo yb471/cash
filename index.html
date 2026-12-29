@@ -512,6 +512,24 @@ button.tx-row:active { background: color-mix(in srgb, var(--accent) 14%, transpa
 .tx-pick .c { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: pre; } /* пара не входит в строку — подкатегория уходит на вторую */
 .tx-pick .s { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .tx-pick.no { color: var(--muted); font-weight: 400; }
+/* «такие же» у продавца (версия 238): пачка с отметками и правило «новые без проверки» */
+.tx-pkr { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; } .tx-pkr .tx-pick { flex: 1 1 auto; min-width: 0; }
+.tx-same { max-width: none; margin: -12px 2px -12px auto; font-size: calc(14 * var(--u)); }
+.tx-sm-list { border-radius: 14px; background: var(--tile); overflow: hidden; }
+.tx-sm { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 9px 14px 9px 12px; border: 0; background: none; color: var(--fg); font: inherit; text-align: left; -webkit-tap-highlight-color: transparent; }
+.tx-sm + .tx-sm { border-top: 1px solid var(--line); }
+.tx-sm .ck { flex: none; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--muted) 60%, transparent); color: transparent; font-size: 14px; font-weight: 700; }
+.tx-sm.on .ck { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
+.tx-sm .m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; } .tx-sm .m b { font-weight: 500; font-size: calc(15.5 * var(--u)); }
+.tx-sm .m small { color: var(--muted); font-size: calc(13 * var(--u)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tx-sm .m small.sg { color: var(--accent); }
+.tx-sm .v { flex: none; font-size: calc(15.5 * var(--u)); font-weight: 600; font-variant-numeric: tabular-nums; } .tx-sm .v.plus { color: var(--plus); }
+.tx-sm:not(.on) .m b, .tx-sm:not(.on) .v { color: var(--muted); }
+.tx-rule { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; min-height: 56px; padding: 8px 12px 8px 14px; border: 0; border-radius: 14px; background: var(--tile); color: var(--fg); font: inherit; font-size: calc(15.5 * var(--u)); text-align: left; -webkit-tap-highlight-color: transparent; }
+.tx-rule .l { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; } .tx-rule .l small { color: var(--muted); font-size: calc(13 * var(--u)); overflow-wrap: anywhere; }
+.tx-sw { flex: none; position: relative; width: 51px; height: 31px; border-radius: 16px; background: color-mix(in srgb, var(--muted) 35%, transparent); transition: background .15s; }
+.tx-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
+.tx-rule[aria-checked="true"] .tx-sw { background: var(--accent); } .tx-rule[aria-checked="true"] .tx-sw::after { transform: translateX(20px); }
+
 #txMain [hidden] { display: none !important; }
 .tx-tile { position: relative; display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 7px 10px 7px 8px; border: 0; border-radius: 14px; background: var(--tile); color: var(--fg); font: inherit; font-size: calc(14 * var(--u)); line-height: 1.18; font-weight: 500; text-align: left; -webkit-tap-highlight-color: transparent; transition: transform .12s, background-color .12s; }
 .tx-tile .e { flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); display: flex; align-items: center; justify-content: center; font-size: 19px; line-height: 1; }
@@ -1033,9 +1051,10 @@ button.txd-row:active { background: var(--chip); }
         <div class="tx-split" id="txSplit" hidden></div>
       </div>
       <div id="txData" hidden></div>
+      <div id="txSame" hidden></div>
     </div>
     <div class="tx-foot">
-      <div class="tx-pick" id="txPick" aria-live="polite" aria-atomic="true"></div>
+      <div class="tx-pkr"><div class="tx-pick" id="txPick" aria-live="polite" aria-atomic="true"></div><button class="tx-more tx-same" id="txSameBtn" type="button" hidden></button></div>
       <div class="tx-btns">
         <button class="tx-b" id="txBackMain" type="button" hidden>‹ К категориям</button>
         <button class="tx-b" id="txCmt" type="button" aria-label="Комментарии для Claude" aria-haspopup="dialog">💬 Комментарий</button>
@@ -1189,7 +1208,7 @@ button.txd-row:active { background: var(--chip); }
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "237"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var APP_VERSION = "238"; // совпадает с номером кэша в sw.js — видно в меню «…»
   var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
@@ -1676,7 +1695,7 @@ button.txd-row:active { background: var(--chip); }
     sheet: B("txSheet"), back: B("txBack"), close: B("txClose"), title: B("txTitle"), amt: B("txAmt"), meta: B("txMeta"), sugg: B("txSugg"), docs: B("txDocs"),
     cats: B("txCats"), ok: B("txOk"), prog: B("txProg"), q: B("txQ"), pos: B("txPos"), bar: B("txBar"), ava: B("txAva"),
     main: B("txMain"), data: B("txData"), mini: B("txMini"), miniAva: B("txMiniAva"), miniName: B("txMiniName"),
-    miniAmt: B("txMiniAmt"), scroll: B("txScroll"), cmt: B("txCmt"), skip: B("txSkip"), backMain: B("txBackMain"), split: B("txSplit"), who: B("txWho"), pick: B("txPick") };
+    miniAmt: B("txMiniAmt"), scroll: B("txScroll"), cmt: B("txCmt"), skip: B("txSkip"), backMain: B("txBackMain"), split: B("txSplit"), who: B("txWho"), pick: B("txPick"), same: B("txSame"), sameBtn: B("txSameBtn") };
   var cm = { sheet: B("cmSheet"), list: B("cmList"), close: B("cmClose"), back: B("cmBack"), edit: null, gone: {} }; // «Комментарии для Claude»: edit — id в правке, gone — удаленные {id: текст} для «Вернуть»
   function bkStatus(t, kind) { bel.status.textContent = t || ""; bel.status.className = "status" + (kind ? " " + kind : ""); }
   function bkOverlay(t) { // операция с его еще не отправленными решениями поверх ответа сервера
@@ -1789,7 +1808,7 @@ button.txd-row:active { background: var(--chip); }
   function bkSub(t) {
     var r = document.createElement("span"), needs = bkNeeds(t), sg = needs ? t.sugg : null, full, short = "";
     r.className = "bk-sub";
-    if (!needs) { full = decText(t); short = t.category === SPLIT ? "" : decShort(t); if (t.wait) r.className += " wait"; }
+    if (!needs) { full = decText(t); short = t.category === SPLIT ? "" : decShort(t); if (t.wait) r.className += " wait"; if (t.auto && !t.wait) { full += " · авто"; if (short) short += " · авто"; } } // принята правилом продавца
     else if (sg) {
       var pre = "✦ "; r.className += " sg"; full = pre + decText(sg); short = sg.subcategory ? pre + decShort(sg) : ""; // одна рекомендация: ✦, без источника и уверенности (его слово 12.11.2026)
       r.title = "рекомендация";
@@ -2033,7 +2052,7 @@ button.txd-row:active { background: var(--chip); }
     return api("bank_list", { bank: prefs.bank, from: BK_FROM }).then(function (j) { bkApply(j); bkStatus("", ""); if (bk.queue.length) bkSend(); return true; })
       .catch(function (e) { if (e && e.code === "network") connected(false); if (e && e.code === "unauthorized") { token(null); showSetup("Код не подошел"); } bkStatus(explain(e), "err"); bkRender(); return false; });
   }
-  function bkDecide(id, v, hold) { // его решение: сразу на экране, в базу — пачкой; hold — пока можно «Отменить», не отправляется
+  function bkPut(id, v, hold) { // решение в очередь телефона, без записи и перерисовки (пачка кладет их много за раз)
     var q = null; for (var i = 0; i < bk.queue.length; i++) if (bk.queue[i].id === id) q = bk.queue[i];
     var prev = q ? { category: q.category, subcategory: q.subcategory, parts: q.parts, note: q.note, hold: q.hold } : null; // что было до него — для «Отменить»
     if (!q) { q = { id: id, v: 0 }; bk.queue.push(q); }
@@ -2041,11 +2060,57 @@ button.txd-row:active { background: var(--chip); }
     if (v.note !== undefined) q.note = v.note;
     if (hold) q.hold = Date.now() + UNDO_MS + 300;
     q.v++;
-    ls("bank_queue", bk.queue);
-    bkRender();
-    clearTimeout(bk.timer); bk.timer = setTimeout(bkSend, 900);
     return prev;
   }
+  function bkPutDone() { ls("bank_queue", bk.queue); bkRender(); clearTimeout(bk.timer); bk.timer = setTimeout(bkSend, 900); }
+  function bkDecide(id, v, hold) { // его решение: сразу на экране, в базу — пачкой; hold — пока можно «Отменить», не отправляется
+    var prev = bkPut(id, v, hold); bkPutDone(); return prev;
+  }
+  // правило продавца «новые принимать без проверки» (версия 238): изменение лежит в своей очереди телефона и уходит действием
+  // bank_rule; до ответа сервера на экране — оно (ruleOf). hold — пока пачку можно «Отменить», не отправляется
+  bk.rq = ls("bank_rule_queue") || [];
+  function ruleOf(grp) {
+    if (!grp) return null;
+    for (var i = bk.rq.length - 1; i >= 0; i--) if (bk.rq[i].grp === grp) return bk.rq[i].on ? { category: bk.rq[i].category, subcategory: bk.rq[i].subcategory || null } : null;
+    return (bk.data && bk.data.rules && bk.data.rules[grp]) || null;
+  }
+  function rulePut(t, pair, hold) { // pair null — выключить; вернет запись и то, что она заменила (для «Отменить»)
+    var was = bk.rq.filter(function (x) { return x.grp === t.grp; });
+    var e = { id: t.id, grp: t.grp, on: !!pair, category: pair ? pair.category : null, subcategory: pair ? pair.subcategory || null : null, hold: hold ? Date.now() + UNDO_MS + 300 : 0 };
+    bk.rq = bk.rq.filter(function (x) { return x.grp !== t.grp; }); bk.rq.push(e);
+    ls("bank_rule_queue", bk.rq); clearTimeout(bk.rtimer); bk.rtimer = setTimeout(ruleSend, 300);
+    return { e: e, was: was };
+  }
+  function ruleUndo(r) { // отмена пачки: правило — как было до нее
+    var i = bk.rq.indexOf(r.e); if (i < 0) return;
+    bk.rq.splice(i, 1); bk.rq = bk.rq.concat(r.was); ls("bank_rule_queue", bk.rq);
+    clearTimeout(bk.rtimer); bk.rtimer = setTimeout(ruleSend, 300);
+  }
+  function ruleSend() {
+    if (bk.rsending || !bk.rq.length || !token()) return;
+    var now = Date.now(), e = null, i;
+    for (i = 0; i < bk.rq.length && !e; i++) if (!(bk.rq[i].hold > now)) e = bk.rq[i];
+    if (!e) { clearTimeout(bk.rtimer); bk.rtimer = setTimeout(ruleSend, Math.max(50, Math.min.apply(null, bk.rq.map(function (x) { return x.hold; })) - now + 50)); return; }
+    bk.rsending = true;
+    var drop = function () { var k = bk.rq.indexOf(e); if (k >= 0) bk.rq.splice(k, 1); ls("bank_rule_queue", bk.rq); };
+    var o = { id: e.id, on: e.on }; if (e.on) { o.category = e.category; if (e.subcategory) o.subcategory = e.subcategory; }
+    api("bank_rule", o).then(function (j) {
+      bk.rsending = false; drop();
+      if (bk.data && j.rules) { bk.data.rules = j.rules; ls("bank_cache", bk.data); }
+      if (bk.rq.length) { clearTimeout(bk.rtimer); bk.rtimer = setTimeout(ruleSend, 300); }
+    }).catch(function (err) {
+      bk.rsending = false;
+      if (err && (err.code === "bad" || err.code === "gone")) { // не принято — переключатель возвращается к тому, что в базе
+        drop(); bkStatus(explain(err), "err");
+        if (!bel.sheet.hidden && bk.view === "data") txRenderData();
+        if (bk.rq.length) { clearTimeout(bk.rtimer); bk.rtimer = setTimeout(ruleSend, 300); }
+        return;
+      }
+      if (err && err.code === "network") connected(false);
+      clearTimeout(bk.rtimer); bk.rtimer = setTimeout(ruleSend, 15000);
+    });
+  }
+  window.addEventListener("online", function () { if (bk.rq.length) ruleSend(); });
   function bkSend() {
     if (bk.sending || !bk.queue.length || !token()) return;
     var now = Date.now(), ready = bk.queue.filter(function (q) { return !(q.hold > now); });
@@ -2092,14 +2157,15 @@ button.txd-row:active { background: var(--chip); }
     if (undo.short) b.textContent = undo.short;
     if (cut()) { b.className = "two"; if (!bel.sheet.hidden) bu.box.style.top = parseFloat(bu.box.style.top) - 4 + "px"; } // в листе выше на 4 px — имя продавца под плашкой свободно
   }
-  function bkUndoShow(t, d, prev, reopen) { // d — решение {category, subcategory, parts} или null (снята)
+  function bkUndoShow(t, d, prev, reopen, batch) { // d — решение {category, subcategory, parts} или null (снята); batch — пачка «такие же»: {items: [{id, prev}], rule}
     if (!document.body.classList.contains("tab-bank")) return; // успел уйти из раздела — решение просто уйдет через 4 с
     if (undo) clearTimeout(undo.timer);
-    undo = { id: t.id, prev: prev, reopen: reopen, until: Date.now() + UNDO_MS };
+    undo = { id: t.id, prev: prev, reopen: reopen, until: Date.now() + UNDO_MS, batch: batch || null };
     var has = !!(d && d.category), sh = has && d.category !== SPLIT ? decShort(d) : "";
     undo.full = has ? "✓ " + decText(d) : "Категория снята"; undo.fit = has; undo.short = sh ? "✓ " + sh : "";
     bu.t.textContent = ""; var b = document.createElement("b"); b.textContent = undo.full; bu.t.appendChild(b);
-    var who = txName(t); if (who) { var sm = document.createElement("small"); sm.textContent = who; bu.t.appendChild(sm); }
+    var who = txName(t); if (batch) who += " · " + batch.items.length + " " + smOps(batch.items.length);
+    if (who) { var sm = document.createElement("small"); sm.textContent = who; bu.t.appendChild(sm); }
     bu.box.hidden = true; void bu.box.offsetWidth; bkUndoPlace(); bu.box.hidden = false; // заново — полоска времени с начала
     bkUndoFit();
     undo.timer = setTimeout(bkUndoHide, UNDO_MS);
@@ -2108,16 +2174,21 @@ button.txd-row:active { background: var(--chip); }
   bu.btn.addEventListener("click", function () {
     var u = undo; bkUndoHide();
     if (!u || Date.now() > u.until) return; // срок вышел — решение уже может уходить в базу
-    var q = null; for (var i = 0; i < bk.queue.length; i++) if (bk.queue[i].id === u.id) q = bk.queue[i];
-    if (!q) return;
-    var p = u.prev || {}; // возвращаем только то, что меняло это решение; поправленное позже (комментарий) остается
-    if (p.category === undefined) { delete q.category; delete q.subcategory; delete q.parts; } else { q.category = p.category; q.subcategory = p.subcategory; q.parts = p.parts; }
-    if (p.hold) q.hold = p.hold; else delete q.hold;
-    q.v++;
-    if (q.category === undefined && q.note === undefined) bk.queue.splice(bk.queue.indexOf(q), 1); // больше нечего отправлять
+    var list = u.batch ? u.batch.items : [{ id: u.id, prev: u.prev }], hit = 0; // пачка «такие же» отменяется целиком
+    list.forEach(function (it) {
+      var q = null; for (var i = 0; i < bk.queue.length; i++) if (bk.queue[i].id === it.id) q = bk.queue[i];
+      if (!q) return;
+      var p = it.prev || {}; // возвращаем только то, что меняло это решение; поправленное позже (комментарий) остается
+      if (p.category === undefined) { delete q.category; delete q.subcategory; delete q.parts; } else { q.category = p.category; q.subcategory = p.subcategory; q.parts = p.parts; }
+      if (p.hold) q.hold = p.hold; else delete q.hold;
+      q.v++;
+      if (q.category === undefined && q.note === undefined) bk.queue.splice(bk.queue.indexOf(q), 1); // больше нечего отправлять
+      delete bk.sess[it.id]; hit++; // в очереди он снова не разобран
+    });
+    if (!hit) return;
+    if (u.batch && u.batch.rule) ruleUndo(u.batch.rule);
     ls("bank_queue", bk.queue);
     bkRender();
-    delete bk.sess[u.id]; // в очереди он снова не разобран
     if (u.reopen) { // из листа — назад к этой операции
       bk.okLock = Date.now() + 350; txOpen(u.id, true);
     }
@@ -2283,6 +2354,7 @@ button.txd-row:active { background: var(--chip); }
     txCard(t); txDocs(t);
     var st0 = bel.scroll.scrollTop; txPicker(t, sg); bel.scroll.scrollTop = st0; // перерисовка выбора прокрутку не сдвигает
     if (bk.view === "split" && !bel.split.childNodes.length) spRender(); // поле суммы в работе не перерисовывается ответом сервера
+    if (bk.view === "same") { if (bkNeeds(t) && bk.same) smRender(); else bk.view = "main"; } // пачка уже не ждет решения — назад к категориям
     txView(); txFoot(); txFade();
   }
   // карточка: подсказка с причиной (или что ее нет), его прежний комментарий, сколько еще от отправителя, вход в «Данные банка»
@@ -2459,16 +2531,18 @@ button.txd-row:active { background: var(--chip); }
     var t = bkFind(bk.cur); if (!t) return;
     var needs = bkNeeds(t), data = bk.view === "data", split = bk.view === "split";
     var others = txPending().some(function (x) { return x.id !== t.id; });
-    bel.backMain.hidden = !data && !split;
-    bel.backMain.textContent = split ? "‹ Одна категория" : "‹ К категориям";
-    bel.cmt.hidden = data || split;
-    bel.skip.hidden = split || !needs || !others;
+    var same = bk.view === "same", sl = smList(t); // «Еще N таких же» — только у ждущей решения, когда в очереди есть другие операции того же продавца
+    bel.sameBtn.hidden = data || split || same || !sl.length; if (!bel.sameBtn.hidden) bel.sameBtn.textContent = "Еще " + sl.length + " " + smWord(sl.length) + " ›";
+    bel.backMain.hidden = !data && !split && !same;
+    bel.backMain.textContent = split ? "‹ Одна категория" : same ? "‹ Назад" : "‹ К категориям";
+    bel.cmt.hidden = data || split || same;
+    bel.skip.hidden = split || same || !needs || !others;
     var a = txAct(t);
-    bel.ok.hidden = data ? true : split ? false : a.act === "none";
-    bel.ok.disabled = split ? !spValid().ok : !a.ready; // ждет решения и ничего не выбрано — кнопка на месте, неактивна (низ не прыгает)
-    bel.ok.textContent = split ? spOkText() : !a.ready ? "Сохранить" : a.act === "accept" ? "✓ Принять" : a.act === "clear" ? "Снять категорию" : "✓ Сохранить";
-    bel.ok.className = "tx-b pri" + (!split && a.act === "clear" ? " unset" : "");
-    bel.ok.setAttribute("aria-label", split ? spOkText() : a.act === "accept" ? "Принять подсказку: " + decText(bk.sel) : a.act === "clear" ? "Снять категорию" :
+    bel.ok.hidden = data ? true : split || same ? false : a.act === "none";
+    bel.ok.disabled = split ? !spValid().ok : same ? !selDone(bk.sel) : !a.ready; // ждет решения и ничего не выбрано — кнопка на месте, неактивна (низ не прыгает)
+    bel.ok.textContent = same ? "✓ Принять " + smCount() : split ? spOkText() : !a.ready ? "Сохранить" : a.act === "accept" ? "✓ Принять" : a.act === "clear" ? "Снять категорию" : "✓ Сохранить";
+    bel.ok.className = "tx-b pri" + (!split && !same && a.act === "clear" ? " unset" : "");
+    bel.ok.setAttribute("aria-label", same ? "Принять " + smCount() + " " + smOps(smCount()) + (bk.sel ? ": " + decText(bk.sel) : "") : split ? spOkText() : a.act === "accept" ? "Принять подсказку: " + decText(bk.sel) : a.act === "clear" ? "Снять категорию" :
       bk.sel && a.ready ? "Сохранить: " + decText(bk.sel) : "Сначала выбери категорию");
     var three = !bel.ok.hidden && !bel.skip.hidden && !bel.cmt.hidden;
     var ic = three || (!bel.ok.hidden && !bel.cmt.hidden), has = !!(t.note && String(t.note).trim());
@@ -2740,9 +2814,84 @@ button.txd-row:active { background: var(--chip); }
     var parts = ps.map(function (x, i) { return { amount: sign * (i < ps.length - 1 ? spCents(x.a) : c.rest) / 100, category: x.category, subcategory: x.subcategory || null }; });
     txCommit({ category: SPLIT, parts: parts });
   }
+
+  // ---------- «такие же» в очереди у того же продавца (версия 238, его слово 29.12.2026: «массово подобные выбрать и запомнить
+  // выбор на будущее»; «Делай как на макете») ----------
+  // Группа — с сервера (grp: направление и точный ключ продавца). Из листа ждущей операции — «Еще N таких же ›»: список с
+  // отметками (отмечены те, у кого подсказка та же, что у открытой), «✓ Принять N» кладет выбранную пару всем отмеченным, одна
+  // «Отменить» на всю пачку. Переключатель «Новые принимать без проверки» — правило продавца: сервер сам принимает этой парой
+  // операции, загруженные позже; уже стоящие в очереди правило не трогает
+  function smWord(n) { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? "такая же" : a >= 2 && a <= 4 && (b < 10 || b >= 20) ? "такие же" : "таких же"; }
+  function smOps(n) { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? "операция" : a >= 2 && a <= 4 && (b < 10 || b >= 20) ? "операции" : "операций"; }
+  function smList(t) { if (!t.grp || !bkNeeds(t)) return []; return txPending().filter(function (x) { return x.id !== t.id && x.grp === t.grp; }); }
+  function smPair(x) { return x && x.sugg ? { category: x.sugg.category, subcategory: x.sugg.subcategory || null } : null; }
+  function smCount() { var n = 1; if (bk.same) Object.keys(bk.same.on).forEach(function (k) { if (bk.same.on[k]) n++; }); return n; }
+  function smHead(t) {
+    var sum = t.amount, n = 1; smList(t).forEach(function (x) { if (bk.same.on[x.id]) { sum += x.amount; n++; } });
+    bel.miniName.textContent = txName(t) + " · " + n + " " + smOps(n);
+    bel.miniAmt.textContent = bkMoney(sum, t.currency); bel.miniAmt.className = "v " + (sum < 0 ? "minus" : sum > 0 ? "plus" : "");
+  }
+  function smShow() {
+    var t = bkFind(bk.cur); if (!t) return;
+    var on = {}, mine = smPair(t); smList(t).forEach(function (x) { on[x.id] = !!mine && selSame(smPair(x), mine); });
+    bk.same = { on: on, rule: !!ruleOf(t.grp) }; bk.view = "same"; txView(); smRender(); txFoot(); bel.scroll.scrollTop = 0; txFade();
+  }
+  function smRender() {
+    var t = bkFind(bk.cur), box = bel.same; if (!t || !bk.same) return; box.textContent = "";
+    var mk = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+    var list = smList(t), all = list.every(function (x) { return bk.same.on[x.id]; });
+    var h = mk("div", "tx-sec"); h.appendChild(mk("span", "", "В очереди у этого продавца"));
+    var tg = mk("button", "tx-more", all ? "Снять все" : "Выбрать все"); tg.type = "button";
+    tg.addEventListener("click", function () { list.forEach(function (x) { bk.same.on[x.id] = !all; }); smRender(); smHead(t); txFoot(); });
+    h.appendChild(tg); box.appendChild(h);
+    var ul = mk("div", "tx-sm-list"), mine = smPair(t), cur = t.currency;
+    [t].concat(list).forEach(function (x, i) {
+      var me = i === 0, on = me || !!bk.same.on[x.id], r = mk("button", "tx-sm" + (on ? " on" : "")); r.type = "button";
+      r.setAttribute("role", "checkbox"); r.setAttribute("aria-checked", on ? "true" : "false"); if (me) r.setAttribute("aria-disabled", "true");
+      r.appendChild(mk("span", "ck", "✓"));
+      var m = mk("span", "m"), d = String(x.date), other = !me && !(mine && selSame(smPair(x), mine));
+      m.appendChild(mk("b", "", Number(d.slice(8, 10)) + " " + MON[Number(d.slice(5, 7)) - 1] + (me ? " · эта" : "")));
+      var sub = other ? (x.sugg ? "✦ " + decText(smPair(x)) : "Без подсказки") : (x.about || x.account || "");
+      if (sub) m.appendChild(mk("small", other && x.sugg ? "sg" : "", sub));
+      r.appendChild(m); r.appendChild(mk("span", "v" + (x.amount > 0 ? " plus" : ""), bkMoney(x.amount, x.currency)));
+      if (!me) r.addEventListener("click", function () { bk.same.on[x.id] = !bk.same.on[x.id]; smRender(); smHead(t); txFoot(); });
+      ul.appendChild(r);
+    });
+    box.appendChild(ul);
+    box.appendChild(smRule(bk.same.rule, function (v) { bk.same.rule = v; }));
+  }
+  function smRule(on, set, note) { // строка-переключатель правила; note — пара действующего правила малой строкой
+    var c = document.createElement("button"), l = document.createElement("span"), sw = document.createElement("span");
+    c.type = "button"; c.className = "tx-rule"; l.className = "l"; l.appendChild(document.createTextNode("Новые принимать без проверки")); sw.className = "tx-sw"; sw.setAttribute("aria-hidden", "true");
+    if (note) { var sm = document.createElement("small"); sm.textContent = note; l.appendChild(sm); }
+    c.setAttribute("role", "switch"); c.setAttribute("aria-checked", on ? "true" : "false");
+    c.addEventListener("click", function () { var v = c.getAttribute("aria-checked") !== "true"; c.setAttribute("aria-checked", v ? "true" : "false"); set(v); });
+    c.appendChild(l); c.appendChild(sw); return c;
+  }
+  // правило в «Подробнее»: действует сразу. Пара — действующего правила; нет его — решение операции, а у ждущей — выбор в листе
+  function smRuleRow(t, box) {
+    if (!t.grp) return;
+    var cur = ruleOf(t.grp), own = !bkNeeds(t) && t.category !== SPLIT ? { category: t.category, subcategory: t.subcategory || null } : bkNeeds(t) && selDone(bk.sel) ? { category: bk.sel.category, subcategory: bk.sel.subcategory || null } : null;
+    if (!cur && !own) return;
+    box.appendChild(smRule(!!cur, function (v) { rulePut(t, v ? own || cur : null, false); txRenderData(); }, cur ? decText(cur) : ""));
+  }
+  function smCommit(t) {
+    if (!selDone(bk.sel) || !bk.same || Date.now() < bk.okLock) return;
+    bk.okLock = Date.now() + 500;
+    var v = { category: bk.sel.category, subcategory: bk.sel.subcategory || null, parts: null }, ids = [t.id];
+    smList(t).forEach(function (x) { if (bk.same.on[x.id]) ids.push(x.id); });
+    var items = ids.map(function (id) { var p = bkPut(id, v, true); bk.sess[id] = 1; return { id: id, prev: p }; });
+    var cur = ruleOf(t.grp), rule = (bk.same.rule ? !selSame(cur, v) : !!cur) ? rulePut(t, bk.same.rule ? v : null, true) : null; // правило уходит вместе с пачкой и с ней же отменяется
+    bkPutDone();
+    bk.view = "main"; bk.same = null; var nx = txNext(t.id);
+    if (nx) { bk.okLock = Date.now() + 350; txOpen(nx, true); } else txHide();
+    bkUndoShow(t, v, items[0].prev, true, { items: items, rule: rule });
+  }
+  bel.sameBtn.addEventListener("click", smShow);
   bel.ok.addEventListener("click", function () {
     var t = bkFind(bk.cur); if (!t) return;
     if (bk.view === "split") { spSave(); return; }
+    if (bk.view === "same") { smCommit(t); return; }
     var a = txAct(t);
     if (!a.ready || a.act === "none") return;
     if (a.act === "clear") { txCommit({ category: "" }); return; }
@@ -2760,8 +2909,9 @@ button.txd-row:active { background: var(--chip); }
   // «Похожие и данные банка»: второй вид листа; данные — с сервера по требованию, пока лист открыт — из памяти
   function txView() {
     var data = bk.view === "data", split = bk.view === "split", t = bkFind(bk.cur);
-    bel.main.hidden = data; bel.data.hidden = !data; bel.mini.hidden = !data; bel.who.hidden = data;
+    var same = bk.view === "same"; bel.main.hidden = data || same; bel.data.hidden = !data; bel.same.hidden = !same; bel.mini.hidden = !data && !same; bel.who.hidden = data || same;
     bel.sugg.hidden = split; bel.docs.hidden = split; bel.cats.hidden = split; bel.split.hidden = !split;
+    if (same && t) { txAva(bel.miniAva, txName(t), t.logo); smHead(t); }
     if (data && t) {
       var nm = txName(t); txAva(bel.miniAva, nm, t.logo); bel.miniName.textContent = nm;
       bel.miniAmt.textContent = bkMoney(t.amount, t.currency); bel.miniAmt.className = "v " + (t.amount < 0 ? "minus" : t.amount > 0 ? "plus" : "");
@@ -2900,6 +3050,7 @@ button.txd-row:active { background: var(--chip); }
       if (bkFind(o.id)) r.addEventListener("click", function () { txOpen(o.id, true); }); else r.disabled = true;
       sl.appendChild(r);
     });
+    smRuleRow(t, box);
     var dup = info.dup, ok = document.createElement("div"), refs = dup && dup.refs ? dup.refs : [];
     ok.className = "txd-ok" + (!dup ? " none" : dup.verdict === "possible" ? " warn" : "");
     ok.textContent = !dup ? "Дубли не проверены: у операции нет отправителя" :
