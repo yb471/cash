@@ -1231,7 +1231,7 @@ button.txd-row:active { background: var(--chip); }
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "241"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var APP_VERSION = "242"; // совпадает с номером кэша в sw.js — видно в меню «…»
   var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
@@ -3749,8 +3749,9 @@ button.txd-row:active { background: var(--chip); }
   function crTzWhen(v) { var d = new Date(v); if (!v || isNaN(d)) return ""; var p = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getDate() + " " + MONTHS_G[d.getMonth()] + " " + d.getFullYear() + ", " + p(d.getHours()) + ":" + p(d.getMinutes()); }
   function crTzAddrOk(v) { return /^[0-9a-zA-Z]{26,90}$/.test(v); } // грубо: точную проверку (сеть, контрольная сумма) делает сервер
   function crTzAddrRow(t) { // строка адреса — она же вход в смену адреса
-    var k = $("crTzK"), d; k.textContent = ""; crKv(k, "Адрес", String(t.addr || "")); d = k.lastChild;
-    d.setAttribute("role", "button"); d.tabIndex = 0; d.setAttribute("aria-label", "Адрес " + String(t.addr || "") + ", сменить");
+    var k = $("crTzK"), d, n = Number(t.addrs) > 1 ? Math.round(Number(t.addrs)) : 0; // несколько адресов (из выводов Revolut X) — их число
+    k.textContent = ""; crKv(k, n ? "Адреса" : "Адрес", n ? String(n) : String(t.addr || "")); d = k.lastChild;
+    d.setAttribute("role", "button"); d.tabIndex = 0; d.setAttribute("aria-label", (n ? "Адресов: " + n : "Адрес " + String(t.addr || "")) + ", сменить");
   }
   function crTzNone(t, text) { // карточка движений с одной строкой-состоянием и адресом
     $("crTzMoves").hidden = false; $("crTzN").textContent = ""; $("crTzRows").textContent = ""; $("crTzRows").appendChild(node("div", "cr-none", text)); crTzAddrRow(t);
@@ -3831,7 +3832,7 @@ button.txd-row:active { background: var(--chip); }
     }).then(function (j) {
       if (gen !== cr.gen || tg !== cr.tzGen) return;
       if (!(j && typeof j === "object" && typeof j.connected === "boolean")) cr.tzSt = "нет данных";
-      else if (j.set && j.chain === false && cr.tz && cr.tz.chain === true && cr.tz.addr === j.addr) cr.tzSt = "не обновлено";
+      else if (j.set && j.chain === false && cr.tz && cr.tz.chain === true && cr.tz.addr === j.addr && (cr.tz.addrs || 1) === (j.addrs || 1)) cr.tzSt = "не обновлено";
       else { cr.tz = j; cr.tzAt = j.set && j.chain === false ? 0 : Date.now(); if (!j.set) cr.tzEdit = false; }
     }, function (e) {
       if (gen !== cr.gen || crDenied(e, gen) || tg !== cr.tzGen) return;
