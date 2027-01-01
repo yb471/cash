@@ -160,6 +160,9 @@ body.tab-debts #debtsPage { display: flex; }
 .cr-pl div.t span:last-child { font-weight: 700; }
 .cr-pl div.t + div:not(.t) { margin-top: 6px; }
 .cr-pl div.net { border-top: 2px solid var(--fg); margin-top: 6px; padding: 11px 0 0; font-size: calc(16.5 * var(--u)); }
+.cr-pl div.sub { padding: 3px 0 3px 14px; font-size: calc(14 * var(--u)); color: var(--muted); } .cr-pl div.sub span:last-child { font-weight: 400; }
+.cr-pl div.hd { font-weight: 700; } .cr-pl div.t + div.hd { margin-top: 14px; }
+#crTzFee:not([hidden]) + #crTzK { margin-top: 10px; }
 .cr-foot { margin-top: 12px; font-size: calc(12 * var(--u)); color: var(--muted); font-variant-numeric: tabular-nums; }
 .cr-tiles { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .cr-tile { background: var(--tile); border-radius: 14px; padding: 11px 12px 12px; min-width: 0; }
@@ -929,20 +932,39 @@ button.txd-row:active { background: var(--chip); }
       <button class="cr-pill" id="crWhoBtn" type="button"><span id="crWho">Ярослав</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <button class="cr-pill" id="crSrcBtn" type="button"><span id="crSrc">Revolut X</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
-    <div class="cr-seg cr-tabs" id="crTabs" hidden><button type="button" data-tab="overview">Обзор</button><button type="button" data-tab="pos">Позиции</button><button type="button" data-tab="deals">Сделки</button></div>
+    <div class="cr-seg cr-tabs" id="crTabs" hidden><button type="button" data-tab="overview">Обзор</button><button type="button" data-tab="pos">Позиции</button><button type="button" data-tab="deals">Операции</button></div>
     <div class="cr-card" id="crMsg" hidden><div class="cr-none" id="crMsgText"></div></div>
     <div class="cr-card cr-warn" id="crWarnCard" hidden><div class="cr-kv" id="crWarn"></div></div>
     <div class="cr-card" id="crHero" hidden>
-      <div class="cr-h"><span>Чистый результат</span><b id="crHeroP"></b></div>
+      <div class="cr-h"><span id="crHeroT">Общий результат</span><b id="crHeroP"></b></div>
       <div class="cr-big" id="crHeroV"></div>
       <div class="cr-delta" id="crHeroD" hidden></div>
       <div id="crLine"></div>
       <div class="cr-seg cr-per" id="crPer"><button type="button" data-p="1m">1М</button><button type="button" data-p="3m">3М</button><button type="button" data-p="12m">12М</button><button type="button" data-p="y" id="crPerY"></button><button type="button" data-p="all">Все</button></div>
     </div>
+    <div class="cr-card" id="crMoney" hidden> <!-- 244 — «Все места»: деньги, из чего результат, где лежит, движение монет (его «Да» 01.01.2027) -->
+      <div class="cr-h"><span>Деньги</span><b>EUR</b></div>
+      <div class="cr-pl" id="crMoneyK"></div>
+    </div>
+    <div class="cr-card" id="crParts" hidden>
+      <div class="cr-h"><span>Из чего результат</span><b>EUR</b></div>
+      <div class="cr-pl" id="crPartsK"></div>
+      <div class="cr-foot" id="crPartsF"></div>
+    </div>
     <div class="cr-card" id="crRep" hidden>
       <div class="cr-h"><span>Отчет о результате</span><b>EUR</b></div>
       <div class="cr-pl" id="crRepK"></div>
       <div class="cr-foot" id="crRepF"></div>
+    </div>
+    <div class="cr-card" id="crWhere" hidden>
+      <div class="cr-h"><span>Где лежит</span><b id="crWhereV"></b></div>
+      <div class="cr-rows" id="crWhereRows"></div>
+    </div>
+    <div class="cr-card" id="crFlow" hidden>
+      <div class="cr-h"><span>Движение монет</span><b id="crFlowC"></b></div>
+      <div class="cr-pl" id="crFlowK"></div>
+      <div class="cr-kv" id="crFlowKv" hidden></div>
+      <div class="cr-foot" id="crFlowF" hidden></div>
     </div>
     <div class="cr-card" id="crKpi" hidden>
       <div class="cr-h"><span>Показатели</span><b id="crKpiP"></b></div>
@@ -967,6 +989,7 @@ button.txd-row:active { background: var(--chip); }
     <div class="cr-card" id="crTzMoves" hidden> <!-- 241 — источник Trezor: движения по адресу и сам адрес (сокращенно) -->
       <div class="cr-h"><span id="crTzMT">Движения по адресу</span><b id="crTzN"></b></div>
       <div class="cr-rows" id="crTzRows"></div>
+      <div class="cr-kv" id="crTzFee" hidden></div>
       <div class="cr-kv" id="crTzK"></div>
     </div>
     <div class="cr-card" id="crReal" hidden>
@@ -1231,7 +1254,7 @@ button.txd-row:active { background: var(--chip); }
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "243"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var APP_VERSION = "244"; // совпадает с номером кэша в sw.js — видно в меню «…»
   var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
@@ -3274,9 +3297,9 @@ button.txd-row:active { background: var(--chip); }
   // (crypto_pnl {period} → rep), операции с биржи в базу кладет crypto_sync. При открытии: цифры из памяти телефона сразу,
   // затем crypto_pnl (свежие цены); выгрузка с биржи — если прошлая старше 10 минут, по ↻ и по свайпу вниз. История не
   // дочитана (more) — дочитывается в фоне порциями. Знак результата — цветом и треугольником. Подсказок нет.
-  var cr = { src: "revx", tz: null, tzBusy: false, tzSt: "", tzErr: "", tzEdit: false, tzAgain: false, tzGen: 0, tzAt: 0, busy: false, filling: false, sending: false, ywait: false, connected: false, pub: "", st: "", err: "", copied: false, gen: 0, req: 0, // gen растет при подключении и сбросе, req — с каждым crypto_pnl: ответ запроса, начатого раньше, не применяется
-    who: "me", period: null, tab: "overview", view: "months", lots: true, all: false, ylast: "", pnl: null, mem: null, again: false, srv: false, fill: 0, yreq: 0, rej: "", sfail: false }; // period null — период по умолчанию (текущий год); mem — ответ для него, только он хранится на телефоне
-  (function () { var c = ls("cash_crypto"); if (c && typeof c === "object") { cr.connected = !!c.connected; cr.pub = String(c.pub || ""); cr.pnl = cr.mem = c.pnl && typeof c.pnl === "object" && c.pnl.rep && typeof c.pnl.rep === "object" && c.pnl.rep.sum ? c.pnl : null; cr.rej = /^(401|403)$/.test(c.rej) ? c.rej : ""; if (cr.rej) cr.err = crRejErr(); cr.src = c.src === "trezor" ? "trezor" : "revx"; cr.tz = c.tz && typeof c.tz === "object" && c.tz.connected === true ? c.tz : null; } })(); // память версии 224 (без rep) не годится
+  var cr = { src: "all", tz: null, tzTry: 0, tzBusy: false, tzSt: "", tzErr: "", tzEdit: false, tzAgain: false, tzGen: 0, tzAt: 0, busy: false, filling: false, sending: false, ywait: false, connected: false, pub: "", st: "", err: "", copied: false, gen: 0, req: 0, // gen растет при подключении и сбросе, req — с каждым crypto_pnl: ответ запроса, начатого раньше, не применяется
+    who: "me", period: null, tab: "overview", view: "months", lots: true, all: false, ylast: "", pnl: null, mem: null, again: false, srv: false, fill: 0, yreq: 0, rej: "", sfail: false }; // period null — период по умолчанию (CR_DEFP — «Все»); mem — ответ для него, только он хранится на телефоне
+  (function () { var c = ls("cash_crypto"); if (c && typeof c === "object") { cr.connected = !!c.connected; cr.pub = String(c.pub || ""); cr.pnl = cr.mem = c.pnl && typeof c.pnl === "object" && c.pnl.rep && typeof c.pnl.rep === "object" && c.pnl.rep.sum ? c.pnl : null; cr.rej = /^(401|403)$/.test(c.rej) ? c.rej : ""; if (cr.rej) cr.err = crRejErr(); cr.src = c.v === 2 && (c.src === "trezor" || c.src === "revx") ? c.src : "all"; cr.tz = c.tz && typeof c.tz === "object" && c.tz.connected === true ? c.tz : null; } })(); // память версии 224 (без rep) не годится
   // значки монет — файлы coins/<тикер>.svg этого же сайта (наборы web3icons, MIT, и cryptocurrency-icons, CC0); монеты вне списка — буквы
   var CR_ICO = {}, crIco = {}; // crIco: тикер → { im, ok: null — в пути, true, false; on — значок уже можно ставить в строки }
   "1inch aave abt ach ada aioz akt alcx aleo aleph algo alice ankr ape apt arb arpa ast atom auction audio aurora avax avt axs bal band bat bch bera blur blz bnb bnt boba btc c98 cake cc celo celr chz comp coti cow cro crv ctsi cvc dash dia dimo doge dot dydx egld ela ens etc eth eul farm fet fida fil flow flr fluid gala ghst glm gmt gods grt gtc gun hbar hft hnt honey hopr hype icp ilv imx inj jasmy kava knc krl ksm lcx ldo link lmwr lpt lqty lrc ltc magic mana mask math mdt mega metis mina mln mnde mog mon msol nct near nkn nmr ocean ogn op osmo oxt paxg pendle pepe perp plume png pol pols pond popcat powr prime pro pundix pyth qnt rad rare rari ray render req rlc rose rpl rsc rsr s safe sand sei shdw shib shx skl snx sol spa spell spx stg storj strk stx sui suku sushi swell swftc t taiko tia tlm ton toshi trac trb trx uma uni usdc usdt vet vtho wbt wld xaut xdc xlm xpl xrp xtz xyo yfi zen zk zora zrx".split(" ").forEach(function (c) { CR_ICO[c] = 1; });
@@ -3312,7 +3335,8 @@ button.txd-row:active { background: var(--chip); }
   var CR_NAME = { BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana", XRP: "XRP", ADA: "Cardano", DOGE: "Dogecoin", DOT: "Polkadot", LTC: "Litecoin", LINK: "Chainlink", USDT: "Tether", USDC: "USD Coin" };
   var CR_MON = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
   var CR_STALE = 10 * 60000, CR_FILL = 24, CR_SHOW = 20; // выгрузка старше 10 минут — обновить при открытии; фоновых порций истории за раз; строк сделок до «Показать все»
-  var CR_CARDS = ["crWarnCard", "crHero", "crRep", "crKpi", "crCut", "crPosSum", "crPos", "crReal", "crDeals", "crExpBtn"];
+  var CR_CARDS = ["crWarnCard", "crHero", "crMoney", "crParts", "crRep", "crWhere", "crFlow", "crKpi", "crCut", "crPosSum", "crPos", "crReal", "crDeals", "crExpBtn"];
+  var CR_DEFP = "all", CR_TZ_SOFT = 3600000; // 244 — период по умолчанию «Все»; на «Все места» блокчейн сам перечитывается не чаще раза в час
   var crNf = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 8 }), crNf4 = new Intl.NumberFormat("ru-RU", { maximumSignificantDigits: 4 }), crNf1 = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   var crNf2 = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }), crNf4d = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 4 }), crNf0 = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
   var crPick = { sheet: $("crPickSheet"), list: $("crPickList") };
@@ -3336,18 +3360,18 @@ button.txd-row:active { background: var(--chip); }
   function crPerName(id) { id = String(id || ""); return id === "1m" ? "1 месяц" : id === "3m" ? "3 месяца" : id === "12m" ? "12 месяцев" : id === "all" ? "все время" : id; }
   function crKeyShort() { var b = cr.pub.replace(/-----[^-]+-----/g, "").replace(/\s+/g, ""); return !b ? "—" : b.length > 24 ? b.slice(0, 22) + "…" : b; }
   function crCodeOk(v) { return /^[\x21-\x7e]{32,128}$/.test(v); } // то же правило, что на сервере (apiKeyOk)
-  function crSave() { if (token()) ls("cash_crypto", { connected: cr.connected, pub: cr.pub, pnl: cr.mem, rej: cr.rej, src: cr.src, tz: cr.tz }); }
+  function crSave() { if (token()) ls("cash_crypto", { v: 2, connected: cr.connected, pub: cr.pub, pnl: cr.mem, rej: cr.rej, src: cr.src, tz: cr.tz }); }
   function crRejErr() { return "Revolut не принимает ключ · " + cr.rej; } // rej: Revolut отверг ключ (401, 403) — форма подключения стоит, пока не подключат заново или выгрузка не пройдет
-  function crDef() { return String(new Date().getFullYear()); } // период по умолчанию — текущий год
-  function crAct() { return cr.period !== null ? cr.period : cr.ywait ? crDef() : String(cr.pnl && cr.pnl.rep && cr.pnl.rep.id || crDef()); } // какой период подсвечен
+  function crDef() { return String(new Date().getFullYear()); } // текущий год (период по умолчанию — CR_DEFP)
+  function crAct() { return cr.period !== null ? cr.period : cr.ywait ? CR_DEFP : String(cr.pnl && cr.pnl.rep && cr.pnl.rep.id || CR_DEFP); } // какой период подсвечен
   function crOff() { cr.connected = false; cr.srv = false; cr.pnl = cr.mem = null; cr.period = null; cr.st = ""; cr.sfail = false; if (cr.rej) { cr.rej = ""; cr.err = ""; } }
   function crFillOff() { cr.fill++; cr.filling = false; } // прежнее дочитывание больше ничего не делает
   function crDenied(e, gen) { if (!(e && e.code === "unauthorized") || gen !== cr.gen) return false; token(null); showSetup("Код не подошел"); return true; }
   function crPerFix() { // кнопки периода — по тому расчету, что на экране
-    if (cr.pnl && cr.pnl.rep && !(cr.period === null && cr.pnl === cr.mem)) { var id = String(cr.pnl.rep.id || ""); cr.period = !id || id === crDef() ? null : id; } // на экране память периода по умолчанию — период остается «по умолчанию» (после Нового года запросится новый год)
+    if (cr.pnl && cr.pnl.rep && !(cr.period === null && cr.pnl === cr.mem)) { var id = String(cr.pnl.rep.id || ""); cr.period = !id || id === CR_DEFP ? null : id; } // на экране память периода по умолчанию — период остается «по умолчанию»
     cr.ywait = false;
   }
-  function crReset() { cr.gen++; cr.sending = false; crFillOff(); crOff(); cr.pub = ""; cr.who = "me"; cr.tab = "overview"; cr.view = "months"; cr.lots = true; cr.all = false; cr.ylast = ""; cr.err = ""; cr.copied = false; cr.ywait = false; cr.again = false; $("crCode").value = ""; cr.src = "revx"; cr.tz = null; cr.tzBusy = false; cr.tzSt = ""; cr.tzErr = ""; cr.tzEdit = false; cr.tzAgain = false; cr.tzGen++; cr.tzAt = 0; $("crTzAddr").value = ""; }
+  function crReset() { cr.gen++; cr.sending = false; crFillOff(); crOff(); cr.pub = ""; cr.who = "me"; cr.tab = "overview"; cr.view = "months"; cr.lots = true; cr.all = false; cr.ylast = ""; cr.err = ""; cr.copied = false; cr.ywait = false; cr.again = false; $("crCode").value = ""; cr.src = "all"; cr.tzTry = 0; cr.tz = null; cr.tzBusy = false; cr.tzSt = ""; cr.tzErr = ""; cr.tzEdit = false; cr.tzAgain = false; cr.tzGen++; cr.tzAt = 0; $("crTzAddr").value = ""; }
   function crStale() { var t = cr.pnl && cr.pnl.synced ? Date.parse(cr.pnl.synced) : NaN; return !(Date.now() - t < CR_STALE); }
   function crTri(v, eps) { // треугольник знака: вверх — плюс, вниз — минус, ноль — без него
     v = Number(v) || 0;
@@ -3439,34 +3463,45 @@ button.txd-row:active { background: var(--chip); }
     if (p.live === false || nop.length) crKv(box, "Нет цен с биржи", nop.join(", "), "w"); // позиция и результат — без переоценки этих монет
     if (rep.hist === false) crKv(box, "Нет исторических цен", (Array.isArray(rep.nohist) ? rep.nohist : []).map(String).join(", "), "w"); // цифры периода и линия — неточные по этим монетам
     if (p.drift && p.drift.length) crKv(box, "Не сходится с биржей", p.drift.map(function (d) { return String(d.coin); }).join(", "), "w");
+    if (cr.src === "all" && rep.all && rep.all.ok === false) crKv(box, "Не сходится с деньгами", crSg((Number(rep.all.money) || 0) - (Number(rep.all.net) || 0)) + " €", "w"); // книга неполная: результат по сделкам и по деньгам разошлись
+    if (cr.src === "all" && rep.all && rep.all.cash && rep.all.cash.eur_live !== false && crTzChk(cr.tz, rep.all) === "bad") crKv(box, "Trezor не сходится с блокчейном", "", "w");
     return box.children.length > 0;
   }
-  function crOverview(p, rep) {
-    var s = rep.sum || {}, box, coins = Array.isArray(rep.coins) ? rep.coins : [], months = Array.isArray(rep.months) ? rep.months : [], up = 0, dn = 0, max, ax, tiles;
-    $("crHeroP").textContent = crSpan(rep);
-    $("crHeroV").className = "cr-big" + crCls(s.net); $("crHeroV").textContent = crSg(s.net) + " €";
-    $("crHeroD").hidden = crNo(s.pct);
-    if (!crNo(s.pct)) crChip($("crHeroD"), s.pct, crNf1.format(Math.abs(Number(s.pct) || 0)) + " %", "на вложенные деньги", 0.05);
-    $("crLine").innerHTML = crLineSvg(rep.line, s.net); // только числа и свои подписи
-    // Отчет о результате — порядок выписки брокера
-    box = $("crRepK"); box.textContent = "";
-    crPl(box, "Выручка от продаж", nf.format(Number(s.proceeds) || 0));
-    crPl(box, "Себестоимость проданного", crNeg(s.cost));
-    crPl(box, "Реализованный результат", crSg(s.realized), "t");
-    crPl(box, Math.abs(Number(s.unreal0) || 0) >= 0.005 ? "Изменение нереализованного" : "Нереализованный результат", crSg(s.unreal));
-    crPl(box, "Результат до комиссий", crSg(s.gross), "t");
-    crPl(box, "Комиссии", crNeg(s.fees));
-    crPl(box, "Чистый результат", crSg(s.net), "t net", crCls(s.net));
-    $("crRepF").textContent = "FIFO" + (crWhen(p.at) ? " · цены Revolut X на " + crWhen(p.at) : "");
-    // Показатели
-    $("crKpiP").textContent = crPerName(rep.id);
-    tiles = [["Доходность", crNo(s.pct) ? "—" : crPct(s.pct), crNo(s.pct) ? "" : crCls(s.pct, 0.05)],
-      s.bench && !crNo(s.bench.pct) ? [String(s.bench.coin || "BTC") + " за период", crPct(s.bench.pct), ""] : ["Доля комиссий", crNo(s.fee_pct) ? "—" : crNf2.format(Number(s.fee_pct) || 0) + " %", ""],
-      ["Прибыльных лотов", s.n > 0 ? (Number(s.wins) || 0) + " из " + s.n : "—", ""],
-      ["Средний срок", crNo(s.days) || !(s.n > 0) ? "—" : crNf0.format(Number(s.days) || 0) + " дн.", ""]];
-    box = $("crTiles"); box.textContent = "";
-    tiles.forEach(function (t) { var d = node("div", "cr-tile"); d.appendChild(node("div", "l", t[0])); d.appendChild(node("div", "v" + (t[2] === " cr-z" ? "" : t[2]), t[1])); box.appendChild(d); });
-    // Структура результата
+  function crNum(n) { n = Number(n) || 0; return (n < -0.005 ? "−" : "") + nf.format(Math.abs(n)); } // сумма без плюса
+  function crQ(q) { q = Number(q) || 0; return (q < 0 ? "−" : "") + crNf.format(Math.abs(q)); } // количество монеты целиком, до 8 знаков
+  function crQn(q) { q = Number(q) || 0; return (q > 0 ? "−" : "") + crNf.format(Math.abs(q)); } // сколько ушло
+  function crLeft(until) { // дней до конца года владения, вместе с последним днем — как считает сервер
+    var u = crIso(until), d = new Date();
+    return u ? Math.round((Date.UTC(Number(u.slice(0, 4)), Number(u.slice(5, 7)) - 1, Number(u.slice(8, 10))) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000) + 1 : 0;
+  }
+  function crUntil(r, until) { // «год владения до … · еще N дн.»
+    var m = node("div", "cr-m"), left = crLeft(until), v = node("span", "cr-lt", left > 0 ? left + " дн." : "год прошел");
+    m.appendChild(node("span", "", "год владения до " + crTzD(until)));
+    if (left > 0) v.insertBefore(node("i", "cr-tzw", "еще "), v.firstChild);
+    m.appendChild(v); r.appendChild(m);
+  }
+  function crHeldOf(A) { // хранение по книге: количество BTC, себестоимость, стоимость, результат
+    var o = { n: 0, qty: 0, cost: 0, value: 0, pl: 0, priced: true, total: 0 };
+    (A && Array.isArray(A.places) ? A.places : []).forEach(function (x) {
+      if (!x) return;
+      if (!crNo(x.value)) o.total += Number(x.value) || 0;
+      if (x.place !== "held") return;
+      o.n++; if (x.coin === "BTC") o.qty += Number(x.qty) || 0; o.cost += Number(x.cost) || 0;
+      if (crNo(x.value) || crNo(x.pl)) o.priced = false; else { o.value += Number(x.value) || 0; o.pl += Number(x.pl) || 0; }
+    });
+    return o;
+  }
+  function crTzChk(t, A) { // блокчейн против книги: "" — сверять нечем, ok, wait, bad
+    if (!(t && t.set && t.chain)) return "";
+    return t.check === "wait" ? "wait" : t.check === "ok" && (!A || Math.abs((Number(t.qty) || 0) - crHeldOf(A).qty) < 1.5e-8) ? "ok" : "bad"; // без книги — вердикт сервера
+  }
+  function crBook() { // расчет «на сейчас» (период кончается сегодня) — для Trezor: период по умолчанию из памяти, иначе тот, что на экране
+    var f = function (p) { return p && p.rep && p.rep.all && Array.isArray(p.rep.all.places) && (!/^\d{4}$/.test(String(p.rep.id)) || String(p.rep.id) === crDef()) ? p : null; };
+    return f(cr.mem) || f(cr.pnl);
+  }
+  function crCutFill(months, coins) { // Структура результата: по месяцам и по монетам
+    var box, up = 0, dn = 0, max, ax;
+    months = Array.isArray(months) ? months : []; coins = Array.isArray(coins) ? coins : [];
     $("crCut").hidden = !(coins.length || months.some(function (x) { return Math.abs(Number(x && x.v) || 0) >= 0.005; })); // пустой период — без пустой карточки
     crOn($("crSegM"), cr.view === "months"); crOn($("crSegC"), cr.view === "coins");
     $("crCols").hidden = cr.view !== "months"; $("crCoins").hidden = cr.view !== "coins";
@@ -3487,8 +3522,121 @@ button.txd-row:active { background: var(--chip); }
     });
     if (!coins.length) box.appendChild(node("div", "cr-none", "нет сделок"));
   }
+  function crWhereFill(rep) { // Где лежит: место × монета, стоимость, результат, себестоимость, доля
+    var A = rep.all || {}, places = (Array.isArray(A.places) ? A.places : []).slice(), lots = Array.isArray(A.lots) ? A.lots : [], by = {}, total = 0, box = $("crWhereRows");
+    (Array.isArray(rep.coins) ? rep.coins : []).forEach(function (c) { if (c) by[String(c.coin)] = c; });
+    places.forEach(function (x) { if (!crNo(x.value)) total += Number(x.value) || 0; });
+    places.sort(function (a, b) { return (crNo(a.value) ? 1 : 0) - (crNo(b.value) ? 1 : 0) || (Number(b.value) || 0) - (Number(a.value) || 0); });
+    $("crWhereV").textContent = places.length ? nf.format(total) + " €" : "";
+    box.textContent = "";
+    places.forEach(function (x) {
+      var held = x.place === "held", r = crRow(String(x.coin), held ? "Trezor" : "Revolut X", crNo(x.value) ? "—" : nf.format(x.value) + " €"), sh = total > 0 && !crNo(x.value) ? Math.max(0, Math.min(100, x.value / total * 100)) : 0, until = "", rz, m, bar, fill, shr;
+      crM(r, crQ(x.qty) + "\u00a0" + x.coin, crNo(x.pl) ? "" : crSg(x.pl) + (crNo(x.pct) ? "" : " · " + crPct(x.pct)), x.pl);
+      crNw(r, "себестоимость " + nf.format(Number(x.cost) || 0) + " €", "");
+      if (held) { lots.forEach(function (l) { if (l && l.coin === x.coin && crIso(l.until) > until) until = crIso(l.until); }); if (until) crUntil(r, until); }
+      else {
+        rz = by[String(x.coin)] ? Number(by[String(x.coin)].realized) || 0 : 0;
+        if (Math.abs(rz) >= 0.005) { m = node("div", "cr-m"); m.appendChild(node("span", "", "реализовано за период")); m.appendChild(node("span", crCls(rz).trim(), crSg(rz))); r.appendChild(m); }
+      }
+      if (sh) { bar = node("div", "cr-share"); fill = node("i"); fill.style.width = Math.max(1.5, sh).toFixed(1) + "%"; bar.appendChild(fill); shr = node("div", "cr-shr"); shr.appendChild(bar); shr.appendChild(node("span", "", (Math.round(sh) < 1 ? "<1" : Math.round(sh)) + "\u00a0%")); r.appendChild(shr); }
+      box.appendChild(r);
+    });
+    if (!places.length) box.appendChild(node("div", "cr-none", "нет монет"));
+  }
+  function crFlowFill(p, rep, all) { // Движение монет: весь портфель или только биржа
+    var A = rep.all || {}, c = A.cash || {}, flow = Array.isArray(A.flow) ? A.flow : [], box = $("crFlowK"), kv = $("crFlowKv"), ft = $("crFlowF"), many = flow.length > 1, cost = 0, sent = false, held = false, chk, eur;
+    $("crFlow").hidden = !flow.length;
+    $("crFlowC").textContent = flow.length === 1 ? String(flow[0].coin) : "";
+    box.textContent = ""; kv.textContent = "";
+    flow.forEach(function (f) {
+      var ex = Number(f.ex) || 0, hl = Number(f.held) || 0, q0 = all ? Number(f.q0) || 0 : (Number(f.q0) || 0) - (hl - (Number(f.arrived) || 0)), other = Number(f.other) || 0;
+      if (many) crPl(box, String(f.coin), "", "hd");
+      if (Math.abs(q0) > 5e-9) crPl(box, "На начало", crQ(q0));
+      crPl(box, "Куплено", crQ(f.bought));
+      crPl(box, "Продано", crQn(f.sold));
+      if (all) { if (Number(f.lost) > 0) crPl(box, "Комиссия сети", crQn(f.lost)); }
+      else if (Number(f.sent) > 0) crPl(box, "Переведено на Trezor", crQn(f.sent));
+      if (other) crPl(box, "Прочее", (other > 0 ? "+" : "") + crQ(other));
+      crPl(box, all ? "Остаток" : "Остаток на бирже", crQ(Number((all ? ex + hl : ex).toFixed(8))), "t");
+      if (all && hl > 0) { crPl(box, "из них на Trezor", crQ(hl), "sub"); crPl(box, "из них на Revolut X", crQ(ex), "sub"); held = true; }
+      if (Number(f.sent) > 0) { sent = true; cost += Number(f.sent_cost) || 0; }
+    });
+    eur = p.pos && Number(p.pos.eur) > 0.005 && c.eur_live !== false ? Number(p.pos.eur) : Number(c.eur) || 0;
+    if (!all && sent) { crKv(kv, "Себестоимость перевода", nf.format(cost) + " €"); crKv(kv, "Результат от перевода", nf.format(0) + " €"); }
+    if (!all && eur > 0.005) crKv(kv, "Евро на бирже", nf.format(eur) + " €");
+    kv.hidden = !kv.children.length;
+    chk = crTzChk(cr.tz, A); // сверка — про «сейчас»: у прошлого года ее нет
+    ft.hidden = !(all && c.eur_live !== false && flow.length);
+    ft.textContent = p.drift && p.drift.length ? "Сверка с биржей: не сходится" : !held ? "Сверка с биржей: сходится" : chk === "ok" ? "Сверка с блокчейном и биржей: сходится" : chk === "bad" ? "Сверка с блокчейном: не сходится" : "Сверка с биржей: сходится" + (chk === "wait" ? " · блокчейн: ждет" : "");
+  }
+  function crOverview(p, rep) { // Revolut X: результат торговли (перевод на свой кошелек — не продажа и не результат)
+    var s = rep.sum || {}, box, tiles;
+    $("crHeroT").textContent = "Результат торговли"; $("crHeroP").textContent = crSpan(rep);
+    $("crHeroV").className = "cr-big" + crCls(s.net); $("crHeroV").textContent = crSg(s.net) + " €";
+    $("crHeroD").hidden = true; $("crLine").textContent = ""; // линия и месяцы — по всему портфелю («Все места»): у биржи в день перевода они теряют переоценку ушедших монет
+    // Отчет о результате — порядок выписки брокера
+    box = $("crRepK"); box.textContent = "";
+    crPl(box, "Выручка от продаж", nf.format(Number(s.proceeds) || 0));
+    crPl(box, "Себестоимость проданного", crNeg(s.cost));
+    crPl(box, "Реализованный результат", crSg(s.realized), "t");
+    crPl(box, Math.abs(Number(s.unreal0) || 0) >= 0.005 ? "Изменение нереализованного" : "Нереализованный результат", crSg(s.unreal));
+    crPl(box, "Комиссии", crNeg(s.fees));
+    crPl(box, "Результат торговли", crSg(s.net), "t net", crCls(s.net));
+    $("crRepF").textContent = "FIFO" + (crWhen(p.at) ? " · цены Revolut X на " + crWhen(p.at) : "");
+    crFlowFill(p, rep, false);
+    // Показатели
+    $("crKpiP").textContent = crPerName(rep.id);
+    tiles = [["Доходность", crNo(s.pct) ? "—" : crPct(s.pct), crNo(s.pct) ? "" : crCls(s.pct, 0.05)],
+      s.bench && !crNo(s.bench.pct) ? [String(s.bench.coin || "BTC") + " за период", crPct(s.bench.pct), ""] : ["Доля комиссий", crNo(s.fee_pct) ? "—" : crNf2.format(Number(s.fee_pct) || 0) + " %", ""],
+      ["Прибыльных лотов", s.n > 0 ? (Number(s.wins) || 0) + " из " + s.n : "—", ""],
+      ["Средний срок", crNo(s.days) || !(s.n > 0) ? "—" : crNf0.format(Number(s.days) || 0) + " дн.", ""]];
+    box = $("crTiles"); box.textContent = "";
+    tiles.forEach(function (t) { var d = node("div", "cr-tile"); d.appendChild(node("div", "l", t[0])); d.appendChild(node("div", "v" + (t[2] === " cr-z" ? "" : t[2]), t[1])); box.appendChild(d); });
+  }
+  function crWhole(p, rep) { // Все места: общий результат биржи и хранения, деньги, из чего результат, где лежит, движение монет
+    var A = rep.all, c = A.cash || {}, box, start = Number(c.start) || 0, re = start > 0.005, live = c.eur_live !== false, held = Math.abs(Number(A.held) || 0) >= 0.005 || crHeldOf(A).n > 0, un = re ? "Переоценка" : "Нереализованный";
+    $("crHeroT").textContent = "Общий результат"; $("crHeroP").textContent = crSpan(rep);
+    $("crHeroV").className = "cr-big" + crCls(A.net); $("crHeroV").textContent = crSg(A.net) + " €";
+    $("crHeroD").hidden = crNo(A.pct);
+    if (!crNo(A.pct)) crChip($("crHeroD"), A.pct, crNf1.format(Math.abs(Number(A.pct) || 0)) + " %", "на вложенные деньги", 0.05);
+    $("crLine").innerHTML = crLineSvg(A.line, A.net); // только числа и свои подписи
+    box = $("crMoneyK"); box.textContent = "";
+    if (re) crPl(box, "Стоимость на начало", nf.format(start));
+    crPl(box, "Внесено на биржу", nf.format(Number(c.in) || 0));
+    crPl(box, "Выведено с биржи", crNeg(c.out));
+    crPl(box, "Чисто вложено", crNum(c.put), "t");
+    crPl(box, live ? "Стоимость монет сейчас" : "Стоимость монет на конец", nf.format(Number(c.coins) || 0));
+    crPl(box, "Евро на бирже", nf.format(Number(c.eur) || 0));
+    crPl(box, "Общий результат", crSg(A.money), "t net", crCls(A.money));
+    box = $("crPartsK"); box.textContent = "";
+    crPl(box, "Реализованный · продажи", crSg(A.realized));
+    if (held) { crPl(box, un + " · Trezor", crSg(A.held)); crPl(box, un + " · Revolut X", crSg(A.ex)); }
+    else crPl(box, re ? "Изменение нереализованного" : "Нереализованный результат", crSg(A.unreal));
+    crPl(box, "Комиссии", crNeg(A.fees));
+    crPl(box, "Общий результат", crSg(A.net), "t net", crCls(A.net));
+    $("crPartsF").textContent = "Сверка с деньгами: " + (A.ok === false ? "не сходится" : "сходится") + " · FIFO по местам" + (crWhen(p.at) && live ? " · цены на " + crWhen(p.at) : "");
+    crWhereFill(rep); crFlowFill(p, rep, true); crCutFill(A.months, A.coins);
+  }
+  function crWholePos(p, rep) { // Все места · Позиции: стоимость всех монет и где они лежат
+    var A = rep.all, c = A.cash || {}, cost = 0, pl = 0, value = 0, box, live = c.eur_live !== false;
+    (Array.isArray(A.places) ? A.places : []).forEach(function (x) { if (!x || crNo(x.value) || crNo(x.pl)) return; value += Number(x.value) || 0; pl += Number(x.pl) || 0; cost += Number(x.cost) || 0; });
+    $("crPosT").textContent = "Стоимость монет"; $("crPosAt").textContent = live ? crWhen(p.at) : crTzD(rep.to);
+    $("crPosV").textContent = nf.format(value) + " €";
+    $("crPosD").hidden = !(cost > 0.005);
+    if (cost > 0.005) crChip($("crPosD"), pl / cost * 100, crNf1.format(Math.abs(pl / cost * 100)) + " %", "нереализованный результат", 0.05);
+    box = $("crPosK"); box.textContent = "";
+    crKv(box, "Себестоимость", nf.format(cost) + " €");
+    crKv(box, "Нереализованный результат", crSg(pl) + " €", crCls(pl));
+    if (Number(c.eur) > 0.005) crKv(box, "Евро на бирже", nf.format(c.eur) + " €");
+    crWhereFill(rep);
+  }
   function crPositions(p) {
-    var pos = p.pos || {}, rows = (Array.isArray(pos.rows) ? pos.rows : []).slice().sort(function (a, b) { return (crNo(a.value) ? 1 : 0) - (crNo(b.value) ? 1 : 0); }), value = Number(pos.value) || 0, pl = Number(pos.pl) || 0, cost = value - pl, box;
+    var pos = p.pos || {}, rows = (Array.isArray(pos.rows) ? pos.rows : []).slice().sort(function (a, b) { return (crNo(a.value) ? 1 : 0) - (crNo(b.value) ? 1 : 0); }), value = Number(pos.value) || 0, pl = Number(pos.pl) || 0, cost = value - pl, box, A = p.rep && p.rep.all, bk = {}, same;
+    if (A && A.cash && A.cash.eur_live !== false && Array.isArray(A.places)) { // 244 — те же центы, что в «Где лежит»: числа книги, когда расчет «на сейчас»
+      A.places.forEach(function (x) { if (x && x.place === "revx") bk[String(x.coin)] = x; });
+      same = rows.length > 0 && rows.every(function (x) { var k = bk[String(x.coin)]; return k && !crNo(k.value) && !crNo(k.pl) && !crNo(x.value) && Math.abs((Number(k.qty) || 0) - (Number(x.qty) || 0)) < 1.5e-8 && Math.abs(k.value - x.value) < 0.05; });
+      if (same) { value = 0; pl = 0; cost = 0; rows = rows.map(function (x) { var k = bk[String(x.coin)]; value += Number(k.value); pl += Number(k.pl); cost += Number(k.cost) || 0; return { coin: x.coin, qty: x.qty, buy: x.buy, now: x.now, value: k.value, pl: k.pl, pct: crNo(k.pct) ? x.pct : k.pct }; }); }
+    }
     $("crPosAt").textContent = crWhen(p.at);
     $("crPosV").textContent = nf.format(value) + " €";
     $("crPosD").hidden = !(cost > 0.005);
@@ -3541,16 +3689,20 @@ button.txd-row:active { background: var(--chip); }
     $("crExpBtn").hidden = !lots.length; $("crExpText").textContent = "Отчет за " + crPerName(rep.id) + " · CSV";
   }
   function crCards(p) {
-    var rep = p.rep, tab = cr.tab, warn = crWarns(p, rep), act = crAct(), isY = /^\d{4}$/.test(act), ys = crYears(p);
+    var rep = p.rep, tab = cr.tab, all = cr.src === "all", warn = crWarns(p, rep), act = crAct(), isY = /^\d{4}$/.test(act), ys = crYears(p), ov = tab === "overview";
     Array.prototype.forEach.call($("crTabs").children, function (b) { crOn(b, b.getAttribute("data-tab") === tab); });
     Array.prototype.forEach.call($("crPer").children, function (b) { var k = b.getAttribute("data-p"); crOn(b, k === "y" ? isY : k === act); });
     $("crPerY").textContent = (isY ? act : cr.ylast || crDef()) + (ys.length > 1 ? " ▾" : "");
     $("crWarnCard").hidden = !warn;
-    ["crHero", "crRep", "crKpi"].forEach(function (id) { $(id).hidden = tab !== "overview"; });
-    ["crPosSum", "crPos"].forEach(function (id) { $(id).hidden = tab !== "pos"; });
+    $("crHero").hidden = !ov;
+    ["crMoney", "crParts"].forEach(function (id) { $(id).hidden = !(ov && all); });
+    ["crRep", "crKpi"].forEach(function (id) { $(id).hidden = !(ov && !all); });
+    $("crWhere").hidden = !(all && tab !== "deals"); $("crFlow").hidden = !ov;
+    $("crPosSum").hidden = tab !== "pos"; $("crPos").hidden = !(tab === "pos" && !all);
     ["crReal", "crDeals"].forEach(function (id) { $(id).hidden = tab !== "deals"; });
     $("crCut").hidden = true; $("crExpBtn").hidden = true;
-    if (tab === "overview") crOverview(p, rep); else if (tab === "pos") crPositions(p); else crDealsTab(rep);
+    if (all) (tab === "pos" ? $("crPosSum") : $("crParts")).insertAdjacentElement("afterend", $("crWhere")); // «Где лежит» — под итогом вкладки
+    if (ov) { if (all) crWhole(p, rep); else crOverview(p, rep); } else if (tab === "pos") { if (all) crWholePos(p, rep); else crPositions(p); } else crDealsTab(rep);
   }
   function crYears(p) { // годы для выбора: со сделками и текущий, новые сверху
     var ys = (p && Array.isArray(p.years) ? p.years : []).map(String).filter(function (y) { return /^\d{4}$/.test(y); });
@@ -3560,10 +3712,11 @@ button.txd-row:active { background: var(--chip); }
   function crRender() {
     var me = cr.who === "me", on = cr.connected || (cr.busy && cr.srv), con = me && !on, p = me && on && cr.pnl && cr.pnl.rep && cr.pnl.rep.sum ? cr.pnl : null; // srv: сервер уже ответил «подключено», расчет еще идет — формы подключения нет
     $("crWho").textContent = me ? "Ярослав" : "Настя";
-    $("crSrc").textContent = cr.src === "trezor" ? "Trezor" : "Revolut X";
+    $("crSrc").textContent = cr.src === "trezor" ? "Trezor" : cr.src === "revx" ? "Revolut X" : "Все места";
     $("crTzCon").hidden = true; $("crTzMoves").hidden = true; $("crPosT").textContent = "Стоимость позиций"; $("crPosHT").textContent = "Позиции";
     if (me && cr.src === "trezor") return crTzRender();
-    $("crRefresh").hidden = !(me && on); $("crRefresh").classList.toggle("spin", cr.busy || cr.filling);
+    if (p && cr.src === "all" && !(p.rep.all && p.rep.all.cash)) p = null; // в памяти расчет прежней версии, без общего итога — ждем свежий
+    $("crRefresh").hidden = !(me && on); $("crRefresh").classList.toggle("spin", cr.busy || cr.filling || (cr.src === "all" && cr.tzBusy));
     $("cryptoPage").classList.toggle("cr-wait", cr.ywait);
     $("crCon").hidden = !con; $("crMsg").hidden = con || !!p; $("crTabs").hidden = !p;
     if (!p) CR_CARDS.forEach(function (id) { $(id).hidden = true; });
@@ -3585,12 +3738,12 @@ button.txd-row:active { background: var(--chip); }
   }
   function crPnl(gen) { // true — ответ применен
     var req = ++cr.req, per = cr.period;
-    return api("crypto_pnl", { period: per || crDef() }).then(function (j) {
+    return api("crypto_pnl", { period: per || CR_DEFP }).then(function (j) {
       if (gen !== cr.gen || req !== cr.req) return false;
       if (j.connected === false) { crOff(); return crKey(gen).then(function () { return false; }); }
       if (!j.rep || typeof j.rep !== "object" || !j.rep.sum) throw { code: "server", message: "нет отчета" };
       cr.connected = true; cr.pnl = j; cr.st = ""; cr.err = ""; cr.ywait = false; crIcoWarm(j);
-      if (per === null) cr.mem = j; else if (cr.period === per && String(j.rep.id) !== per) cr.period = String(j.rep.id) === crDef() ? null : String(j.rep.id); // сервер посчитал другой период — кнопки показывают его
+      if (per === null) cr.mem = j; else if (cr.period === per && String(j.rep.id) !== per) cr.period = String(j.rep.id) === CR_DEFP ? null : String(j.rep.id); // сервер посчитал другой период — кнопки показывают его
       crRender();
       return true;
     }, function (e) { if (gen === cr.gen && req !== cr.req) return false; throw e; }); // упал запрос, после которого уже ушел новый, — решает новый
@@ -3707,7 +3860,7 @@ button.txd-row:active { background: var(--chip); }
     if (/^\d{4}$/.test(id)) cr.ylast = id;
     if (id === crAct() && !cr.ywait) return;
     var gen = cr.gen, my = cr.req + 1; // номер запроса, который сейчас уйдет
-    cr.period = id === crDef() ? null : id;
+    cr.period = id === CR_DEFP ? null : id;
     if (cr.period === null && cr.mem) cr.pnl = cr.mem; // период по умолчанию — из памяти сразу, затем свежий расчет
     cr.ywait = cr.period !== null || !cr.mem; cr.all = false; cr.yreq = my; crRender();
     crPnl(gen).catch(function (e) {
@@ -3756,11 +3909,11 @@ button.txd-row:active { background: var(--chip); }
     d.setAttribute("role", "button"); d.tabIndex = 0; d.setAttribute("aria-label", (key ? "Ключ счета " + key : n ? "Адресов: " + n : "Адрес " + String(t.addr || "")) + ", сменить");
   }
   function crTzNone(t, text) { // карточка движений с одной строкой-состоянием и адресом
-    $("crTzMoves").hidden = false; $("crTzMT").textContent = crTzKey(t) ? "Движения по счету" : "Движения по адресу"; $("crTzN").textContent = ""; $("crTzRows").textContent = ""; $("crTzRows").appendChild(node("div", "cr-none", text)); crTzAddrRow(t);
+    $("crTzMoves").hidden = false; $("crTzMT").textContent = crTzKey(t) ? "Движения по счету" : "Движения по адресу"; $("crTzN").textContent = ""; $("crTzRows").textContent = ""; $("crTzRows").appendChild(node("div", "cr-none", text)); $("crTzFee").hidden = true; crTzAddrRow(t);
   }
-  function crTzRender() {
-    var t = cr.tz, ok, box, days, moves, v;
-    $("crRefresh").hidden = cr.tzEdit || !!(t && t.connected && !t.set); $("crRefresh").classList.toggle("spin", cr.tzBusy);
+  function crTzRender() { // 244 — себестоимость, результат и лоты — из общей книги (расчет «на сейчас»); количество, сверка и движения — из блокчейна
+    var t = cr.tz, bk = crBook(), A = bk ? bk.rep.all : null, H = crHeldOf(A), tab = cr.tab, chain, chk, box, moves, lots, days = [], byDay = {}, v, fee = 0, only = true, warns, bad;
+    $("crRefresh").hidden = cr.tzEdit || !!(t && t.connected && !t.set); $("crRefresh").classList.toggle("spin", cr.tzBusy || cr.busy);
     $("cryptoPage").classList.remove("cr-wait");
     $("crCon").hidden = true; $("crTabs").hidden = true; $("crMsg").hidden = true;
     CR_CARDS.forEach(function (id) { $(id).hidden = true; });
@@ -3773,63 +3926,83 @@ button.txd-row:active { background: var(--chip); }
       $("crTzNo").hidden = !t.set || cr.sending;
       return;
     }
-    if (!t.chain) return crTzNone(t, cr.tzBusy ? "Загружаю…" : "блокчейн не ответил");
-    ok = t.check === "ok"; days = Array.isArray(t.days) ? t.days : []; moves = Array.isArray(t.moves) ? t.moves : [];
+    chain = !!t.chain;
+    if (!chain && !H.n) return crTzNone(t, cr.tzBusy ? "Загружаю…" : "блокчейн не ответил");
+    moves = chain && Array.isArray(t.moves) ? t.moves : []; warns = chain && Array.isArray(t.warn) ? t.warn : [];
+    chk = crTzChk(t, A);
     box = $("crWarn"); box.textContent = "";
-    if (t.stale || cr.tzSt) crKv(box, "Не обновлено", crWhen(t.at), "w");
-    if (t.hist === false) crKv(box, "История не дочитана", "", "w");
-    (Array.isArray(t.warn) ? t.warn : []).forEach(function (w) { var n = (crTzKey(t) && CR_TZ_WARN_KEY[w && w.k]) || CR_TZ_WARN[w && w.k]; if (n) crKv(box, n, crNo(w.q) ? "" : crTzBtc(w.q), "w"); });
-    if (t.live === false) crKv(box, "Нет цен с биржи", "", "w");
+    if (chain && (t.stale || cr.tzSt)) crKv(box, "Не обновлено", crWhen(t.at), "w");
+    if (chain && t.hist === false) crKv(box, "История не дочитана", "", "w");
+    warns.forEach(function (w) { var n = (crTzKey(t) && CR_TZ_WARN_KEY[w && w.k]) || CR_TZ_WARN[w && w.k]; if (n) crKv(box, n, crNo(w.q) ? "" : crTzBtc(w.q), "w"); });
+    if (bk ? bk.live === false : t.live === false) crKv(box, "Нет цен с биржи", "", "w");
     $("crWarnCard").hidden = !box.children.length;
-    if (!(Number(t.qty) > 0) && !moves.length && !(Number(t.sent) > 0) && !(Array.isArray(t.warn) && t.warn.length)) return crTzNone(t, crTzKey(t) ? "на счете пусто" : "на адресе пусто");
-    $("crPosSum").hidden = false; $("crPosT").textContent = "На Trezor"; $("crPosAt").textContent = crWhen(t.at);
-    $("crPosV").textContent = crNo(t.value) ? "—" : nf.format(t.value) + " €";
-    v = ok && Number(t.cost) > 0.005 && !crNo(t.pl) && !crNo(t.pct);
-    $("crPosD").hidden = !v;
-    if (v) crChip($("crPosD"), t.pct, crNf1.format(Math.abs(t.pct)) + " %", "нереализованный результат", 0.05);
+    if (chain && !(Number(t.qty) > 0) && !moves.length && !(Number(t.sent) > 0) && !warns.length && !H.n) return crTzNone(t, crTzKey(t) ? "на счете пусто" : "на адресе пусто");
+    $("crTabs").hidden = false;
+    Array.prototype.forEach.call($("crTabs").children, function (b) { crOn(b, b.getAttribute("data-tab") === tab); });
+    // итог: стоимость и результат по книге; без книги — стоимость по остатку в блокчейне
+    $("crPosSum").hidden = tab === "deals"; $("crPosT").textContent = "На Trezor"; $("crPosAt").textContent = crWhen(bk ? bk.at : t.at);
+    bad = chk === "bad"; // количество в блокчейне не то, что по книге: стоимость — по блокчейну, себестоимость и результат книги не показываем
+    v = H.n && H.priced && !bad ? H.value : chain && !crNo(t.value) ? Number(t.value) : null;
+    $("crPosV").textContent = crNo(v) ? "—" : nf.format(v) + " €";
+    $("crPosD").hidden = !(H.n && H.priced && H.cost > 0.005) || bad;
+    if (!$("crPosD").hidden) crChip($("crPosD"), H.pl / H.cost * 100, crNf1.format(Math.abs(H.pl / H.cost * 100)) + " %", "нереализованный результат", 0.05);
     box = $("crPosK"); box.textContent = "";
-    crKv(box, crTzKey(t) ? "На счете" : "На адресе", crTzBtc(t.qty));
-    if (ok) {
-      crKv(box, "Сверка с Revolut X", "сходится", " cr-up");
-      if (Number(t.gap) > 0) crKv(box, "Комиссия вывода", crTzBtc(t.gap));
-      if (!crNo(t.cost)) crKv(box, "Себестоимость", nf.format(t.cost) + " €");
-      if (!crNo(t.pl)) crKv(box, "Нереализованный результат", crSg(t.pl) + " €", crCls(t.pl));
-      if (crIso(t.until)) { crKv(box, "Год владения, все монеты", crTzD(t.until)); v = box.lastChild.lastChild; v.insertBefore(node("i", "cr-tzw", "до "), v.firstChild); }
-    } else {
-      if (t.check === "wait") crKv(box, "Сверка с Revolut X", "ждет");
-      if (Number(t.sent) > 0 || t.check === "bad") crKv(box, "Выведено с Revolut X", crTzBtc(t.sent));
-      if (t.check === "bad") crKv(box, "Расхождение", crTzBtc(t.diff, true), "w");
+    crKv(box, crTzKey(t) ? "На счете" : "На адресе", crTzBtc(chain ? t.qty : H.qty));
+    crKv(box, "Сверка с блокчейном", chk === "ok" ? "сходится" : chk === "wait" ? "ждет" : chk === "bad" ? "не сходится" : "нет ответа", chk === "ok" ? " cr-up" : chk === "bad" ? "w" : "");
+    if (chk === "bad" && A) crKv(box, "Расхождение", crTzBtc((Number(t.qty) || 0) - H.qty, true), "w");
+    if (H.n && !bad) {
+      crKv(box, "Себестоимость", nf.format(H.cost) + " €");
+      if (H.priced) crKv(box, "Нереализованный результат", crSg(H.pl) + " €", crCls(H.pl));
+      if (H.priced && H.total > 0.005) crKv(box, "Доля всей крипты", (H.value > 0 && Math.round(H.value / H.total * 100) < 1 ? "<1" : Math.round(H.value / H.total * 100)) + " %");
+      if (crIso(A.until)) { crKv(box, "Год владения, все монеты", crTzD(A.until)); v = box.lastChild.lastChild; v.insertBefore(node("i", "cr-tzw", "до "), v.firstChild); }
     }
-    $("crPos").hidden = !days.length; $("crPosHT").textContent = ok ? "Покупки" : "Покупки · по Revolut X"; $("crPosN").textContent = crNo(t.n) ? "" : String(t.n);
+    // лоты — по дням покупки
+    lots = A && Array.isArray(A.lots) ? A.lots : [];
+    lots.forEach(function (l) {
+      var k = crIso(l.day) + " " + l.coin, d = byDay[k];
+      if (!d) { d = byDay[k] = { day: crIso(l.day), coin: String(l.coin), qty: 0, cost: 0, value: 0, pl: 0, priced: true, until: "" }; days.push(d); }
+      d.qty += Number(l.qty) || 0; d.cost += Number(l.cost) || 0;
+      if (crNo(l.value) || crNo(l.pl)) d.priced = false; else { d.value += Number(l.value) || 0; d.pl += Number(l.pl) || 0; }
+      if (crIso(l.until) > d.until) d.until = crIso(l.until);
+    });
+    $("crPos").hidden = tab === "deals" || !days.length; $("crPosHT").textContent = "Лоты"; $("crPosN").textContent = lots.length ? crTzPl(lots.length) : "";
     box = $("crPosRows"); box.textContent = "";
     days.forEach(function (d) {
-      var r = crRow("BTC", "Куплено " + crTzD(d.day), crNo(d.value) ? crTzBtc(d.qty) : nf.format(d.value) + " €"), m = node("div", "cr-m"), left = Math.round(Number(d.left) || 0), bar = node("div", "cr-share"), fill = node("i"), shr = node("div", "cr-shr");
-      crM(r, (crNo(d.value) ? "" : crTzBtc(d.qty) + " · ") + crTzPl(d.n), crNo(d.pl) ? "" : crSg(d.pl) + (crNo(d.pct) ? "" : " · " + crPct(d.pct)), d.pl);
-      if (d.cost != null) crNw(r, "себестоимость " + nf.format(Number(d.cost) || 0) + " €", "");
-      m.appendChild(node("span", "", "год владения до " + crTzD(d.until))); v = node("span", "cr-lt", left > 0 ? left + " дн." : "год прошел"); if (left > 0) v.insertBefore(node("i", "cr-tzw", "еще "), v.firstChild); m.appendChild(v); r.appendChild(m);
-      fill.style.width = Math.max(1.5, Math.min(100, (Number(d.share) || 0) * 100)).toFixed(1) + "%"; bar.appendChild(fill); shr.appendChild(bar); r.appendChild(shr);
+      var q = crQ(Number(d.qty.toFixed(8))) + "\u00a0" + d.coin, r = crRow(d.coin, "Куплено " + crTzD(d.day), d.priced ? nf.format(d.value) + " €" : q);
+      crM(r, d.priced ? q : "", d.priced ? crSg(d.pl) + (d.cost > 0.005 ? " · " + crPct(d.pl / d.cost * 100) : "") : "", d.pl);
+      crNw(r, "себестоимость " + nf.format(d.cost) + " €", "");
+      if (d.until) crUntil(r, d.until);
       box.appendChild(r);
     });
-    $("crTzMoves").hidden = false; $("crTzMT").textContent = crTzKey(t) ? "Движения по счету" : "Движения по адресу"; $("crTzN").textContent = moves.length ? String(moves.length) : "";
+    // движения по счету и комиссия сети
+    moves.forEach(function (x) { if (x.kind !== "revx") only = false; });
+    $("crTzMoves").hidden = tab === "pos"; $("crTzMT").textContent = moves.length && only ? "Переводы на Trezor" : crTzKey(t) ? "Движения по счету" : "Движения по адресу"; $("crTzN").textContent = moves.length ? String(moves.length) : "";
     box = $("crTzRows"); box.textContent = "";
-    if (!moves.length) box.appendChild(node("div", "cr-none", "движений нет"));
+    if (!moves.length) box.appendChild(node("div", "cr-none", chain ? "движений нет" : cr.tzBusy ? "Загружаю…" : "блокчейн не ответил"));
     moves.forEach(function (x) {
       var dq = Number(x.dq) || 0, r = crRow("BTC", x.kind === "revx" ? "С Revolut X" : x.kind === "out" || dq < 0 ? "Списание" : "Поступление", crTzBtc(dq, true)), m = node("div", "cr-m"), mk = CR_TZ_MARK.hasOwnProperty(x.mark) ? CR_TZ_MARK[x.mark] : null;
       m.appendChild(node("span", "", x.at ? crTzWhen(x.at) : "не подтверждено"));
       if (mk) m.appendChild(node("span", mk[1], mk[0]));
       r.appendChild(m); box.appendChild(r);
     });
+    (A && Array.isArray(A.flow) && /^all$/.test(String(bk.rep.id)) ? A.flow : []).forEach(function (f) { if (f && f.coin === "BTC") fee += Number(f.lost) || 0; }); // комиссия сети за все время
+    box = $("crTzFee"); box.textContent = ""; box.hidden = !(fee > 0);
+    if (fee > 0) crKv(box, "Комиссия сети", crTzBtc(Number(fee.toFixed(8))));
     crTzAddrRow(t);
   }
-  function crTzLoad(force) { // остаток адреса читает сервер; force и подсказка fresh false — сначала свежая выгрузка Revolut X
-    if (cr.who !== "me" || cr.src !== "trezor" || cr.tzBusy || cr.sending) return Promise.resolve();
-    if (!force && cr.tz && cr.tzAt && Date.now() - cr.tzAt < CR_STALE) return Promise.resolve();
-    var gen = cr.gen, tg = cr.tzGen, synced = false;
+  function crTzLoad(force, synced0) { // остаток счета читает сервер; force и подсказка fresh false — сначала свежая выгрузка Revolut X (synced0 — она только что прошла)
+    if (cr.who !== "me" || cr.src === "revx" || cr.tzBusy || cr.sending) return Promise.resolve();
+    if (!force) {
+      if (cr.src === "trezor") { if (cr.tz && cr.tzAt && Date.now() - cr.tzAt < CR_STALE) return Promise.resolve(); }
+      else if (Date.now() - cr.tzTry < CR_STALE || (cr.tz && cr.tz.set && cr.tz.chain && Date.now() - Math.max(cr.tzAt, Date.parse(cr.tz.at) || 0) < CR_TZ_SOFT)) return Promise.resolve(); // «Все места»: блокчейн нужен только для сверки — реже
+    }
+    cr.tzTry = Date.now();
+    var gen = cr.gen, tg = cr.tzGen, synced = !!synced0;
     if (CR_ICO.hasOwnProperty("btc") && !crIco.btc) crIcoGet("btc");
     function sync() { synced = true; if (cr.busy || cr.filling) return Promise.resolve(); return api("crypto_sync", {}, 40000).then(function () {}, function (e) { if (e && e.code === "unauthorized") throw e; }); }
     function read() { return api("crypto_trezor", {}, 80000); }
     cr.tzBusy = true; cr.tzSt = ""; crRender();
-    return (force ? sync() : Promise.resolve()).then(read).then(function (j) {
+    return (force && !synced ? sync() : Promise.resolve()).then(read).then(function (j) {
       return j && j.fresh === false && !synced && gen === cr.gen ? sync().then(read).then(null, function (e) { if (e && e.code === "unauthorized") throw e; return j; }) : j;
     }).then(function (j) {
       if (gen !== cr.gen || tg !== cr.tzGen) return;
@@ -3865,7 +4038,10 @@ button.txd-row:active { background: var(--chip); }
     });
   }
   function crTzEdit() { if (cr.sending || !(cr.tz && cr.tz.set)) return; cr.tzEdit = true; cr.tzErr = ""; $("crTzAddr").value = ""; crRender(); $("crTzAddr").focus(); }
-  function crGo(force) { return cr.src === "trezor" && cr.who === "me" ? crTzLoad(force) : crLoad(force); }
+  function crGo(force) { // биржа нужна всем местам (общая книга); блокчейн — Trezor и сверке на «Все места»
+    if (cr.who !== "me" || cr.src === "revx") return crLoad(force);
+    return crLoad(force).then(function () { return crTzLoad(!!force && cr.src === "trezor", true); }); // сначала биржа (выгрузка — по кнопке или если устарела), затем блокчейн; на «Все места» он перечитывается редко
+  }
   function crOpen() { cr.copied = false; crIcoShow(); crRender(); crGo(); }
   $("crCopy").addEventListener("click", crCopy);
   $("crGo").addEventListener("click", crConnect);
@@ -3900,7 +4076,7 @@ button.txd-row:active { background: var(--chip); }
   $("crWhoBtn").addEventListener("click", function () {
     crPickOpen("Кто", [{ v: "me", t: "Ярослав" }, { v: "nastia", t: "Настя" }], cr.who, function (v) { cr.who = v; crRender(); if (v === "me") crGo(); });
   });
-  $("crSrcBtn").addEventListener("click", function () { crPickOpen("Источник", [{ v: "revx", t: "Revolut X" }, { v: "trezor", t: "Trezor" }], cr.src, function (v) { cr.src = v; cr.tzEdit = false; cr.tzErr = ""; $("crTzAddr").value = ""; crSave(); crRender(); crGo(); }); });
+  $("crSrcBtn").addEventListener("click", function () { crPickOpen("Место", [{ v: "all", t: "Все места" }, { v: "revx", t: "Revolut X" }, { v: "trezor", t: "Trezor" }], cr.src, function (v) { cr.src = v; cr.tzEdit = false; cr.tzErr = ""; $("crTzAddr").value = ""; crSave(); crRender(); crGo(); }); });
   // ---------- Debts (его слова 26.12.2026) ----------
   // 227 — раздел по принятому макету (его «Строить экран Debts»): долги под проценты, кредитор сверху, вкладки «Обзор /
   // Операции», период 1М / 3М / 12М / год / Все. Считает сервер (действие debts функции cash): один ответ несет все долги и
