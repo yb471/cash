@@ -965,7 +965,7 @@ button.txd-row:active { background: var(--chip); }
       <div class="cr-rows" id="crPosRows"></div>
     </div>
     <div class="cr-card" id="crTzMoves" hidden> <!-- 241 — источник Trezor: движения по адресу и сам адрес (сокращенно) -->
-      <div class="cr-h"><span>Движения по адресу</span><b id="crTzN"></b></div>
+      <div class="cr-h"><span id="crTzMT">Движения по адресу</span><b id="crTzN"></b></div>
       <div class="cr-rows" id="crTzRows"></div>
       <div class="cr-kv" id="crTzK"></div>
     </div>
@@ -1005,8 +1005,8 @@ button.txd-row:active { background: var(--chip); }
     <div class="cr-card" id="crTzCon" hidden>
       <div class="cr-h"><span>Подключение</span><b>Trezor</b></div>
       <div class="cr-steps">
-        <div class="cr-step one"><div class="cr-st">Адрес получения</div><div></div>
-          <input class="cr-inp" id="crTzAddr" type="text" placeholder="bc1…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Адрес получения">
+        <div class="cr-step one"><div class="cr-st">Адрес или ключ счета</div><div></div>
+          <input class="cr-inp" id="crTzAddr" type="text" placeholder="bc1… или zpub…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Адрес получения или ключ счета">
           <div class="cr-err" id="crTzErr" hidden></div></div>
       </div>
       <button class="cr-save" id="crTzGo" type="button" disabled>Сохранить</button>
@@ -1231,7 +1231,7 @@ button.txd-row:active { background: var(--chip); }
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "242"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var APP_VERSION = "243"; // совпадает с номером кэша в sw.js — видно в меню «…»
   var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
@@ -3741,20 +3741,22 @@ button.txd-row:active { background: var(--chip); }
     save();
   }
   // 241 — источник Trezor: остаток по адресу получения и сверка с выводами Revolut X (ответ crypto_trezor — шапка finance/cash/trezor.ts)
+  var CR_TZ_WARN_KEY = { spent: "Со счета ушло", lost: "Вывод не дошел до счета" };
   var CR_TZ_WARN = { spent: "С адреса ушло", alien: "Поступление не с Revolut X", lost: "Вывод не дошел до адреса", part: "Движения прочитаны не полностью", short: "Выведено больше купленного", mixed: "Есть BTC не из покупок за EUR" };
   var CR_TZ_MARK = { ok: ["сверено", "cr-up"], other: ["не с Revolut X", "cr-wn"], wait: ["ждет", "cr-lt"], dust: ["пыль", "cr-lt"] };
   function crTzPl(n) { n = Math.abs(Math.round(Number(n) || 0)); var a = n % 10, b = n % 100; return n + " " + (a === 1 && b !== 11 ? "покупка" : a >= 2 && a <= 4 && (b < 12 || b > 14) ? "покупки" : "покупок"); }
   function crTzD(v) { v = crIso(v); return v ? v.slice(8, 10) + "." + v.slice(5, 7) + "." + v.slice(0, 4) : ""; }
   function crTzBtc(q, sign) { q = Number(q) || 0; return (q < 0 ? "−" : sign && q > 0 ? "+" : "") + crNf.format(Math.abs(q)) + "\u00a0BTC"; }
   function crTzWhen(v) { var d = new Date(v); if (!v || isNaN(d)) return ""; var p = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getDate() + " " + MONTHS_G[d.getMonth()] + " " + d.getFullYear() + ", " + p(d.getHours()) + ":" + p(d.getMinutes()); }
-  function crTzAddrOk(v) { return /^[0-9a-zA-Z]{26,90}$/.test(v); } // грубо: точную проверку (сеть, контрольная сумма) делает сервер
+  function crTzAddrOk(v) { return /^[0-9a-zA-Z]{26,120}$/.test(v); } // грубо: точную проверку (сеть, контрольная сумма) делает сервер; ключ счета (zpub) — 111 знаков
+  function crTzKey(t) { return t && typeof t.key === "string" && t.key ? t.key : ""; } // 243 — кошелек читается по ключу счета: сервер отдает только метку «zpub…XXXX»
   function crTzAddrRow(t) { // строка адреса — она же вход в смену адреса
-    var k = $("crTzK"), d, n = Number(t.addrs) > 1 ? Math.round(Number(t.addrs)) : 0; // несколько адресов (из выводов Revolut X) — их число
-    k.textContent = ""; crKv(k, n ? "Адреса" : "Адрес", n ? String(n) : String(t.addr || "")); d = k.lastChild;
-    d.setAttribute("role", "button"); d.tabIndex = 0; d.setAttribute("aria-label", (n ? "Адресов: " + n : "Адрес " + String(t.addr || "")) + ", сменить");
+    var k = $("crTzK"), d, key = crTzKey(t), n = !key && Number(t.addrs) > 1 ? Math.round(Number(t.addrs)) : 0; // несколько адресов (из выводов Revolut X) — их число
+    k.textContent = ""; crKv(k, key ? "Ключ счета" : n ? "Адреса" : "Адрес", key || (n ? String(n) : String(t.addr || ""))); d = k.lastChild;
+    d.setAttribute("role", "button"); d.tabIndex = 0; d.setAttribute("aria-label", (key ? "Ключ счета " + key : n ? "Адресов: " + n : "Адрес " + String(t.addr || "")) + ", сменить");
   }
   function crTzNone(t, text) { // карточка движений с одной строкой-состоянием и адресом
-    $("crTzMoves").hidden = false; $("crTzN").textContent = ""; $("crTzRows").textContent = ""; $("crTzRows").appendChild(node("div", "cr-none", text)); crTzAddrRow(t);
+    $("crTzMoves").hidden = false; $("crTzMT").textContent = crTzKey(t) ? "Движения по счету" : "Движения по адресу"; $("crTzN").textContent = ""; $("crTzRows").textContent = ""; $("crTzRows").appendChild(node("div", "cr-none", text)); crTzAddrRow(t);
   }
   function crTzRender() {
     var t = cr.tz, ok, box, days, moves, v;
@@ -3776,17 +3778,17 @@ button.txd-row:active { background: var(--chip); }
     box = $("crWarn"); box.textContent = "";
     if (t.stale || cr.tzSt) crKv(box, "Не обновлено", crWhen(t.at), "w");
     if (t.hist === false) crKv(box, "История не дочитана", "", "w");
-    (Array.isArray(t.warn) ? t.warn : []).forEach(function (w) { var n = CR_TZ_WARN[w && w.k]; if (n) crKv(box, n, crNo(w.q) ? "" : crTzBtc(w.q), "w"); });
+    (Array.isArray(t.warn) ? t.warn : []).forEach(function (w) { var n = (crTzKey(t) && CR_TZ_WARN_KEY[w && w.k]) || CR_TZ_WARN[w && w.k]; if (n) crKv(box, n, crNo(w.q) ? "" : crTzBtc(w.q), "w"); });
     if (t.live === false) crKv(box, "Нет цен с биржи", "", "w");
     $("crWarnCard").hidden = !box.children.length;
-    if (!(Number(t.qty) > 0) && !moves.length && !(Number(t.sent) > 0) && !(Array.isArray(t.warn) && t.warn.length)) return crTzNone(t, "на адресе пусто");
+    if (!(Number(t.qty) > 0) && !moves.length && !(Number(t.sent) > 0) && !(Array.isArray(t.warn) && t.warn.length)) return crTzNone(t, crTzKey(t) ? "на счете пусто" : "на адресе пусто");
     $("crPosSum").hidden = false; $("crPosT").textContent = "На Trezor"; $("crPosAt").textContent = crWhen(t.at);
     $("crPosV").textContent = crNo(t.value) ? "—" : nf.format(t.value) + " €";
     v = ok && Number(t.cost) > 0.005 && !crNo(t.pl) && !crNo(t.pct);
     $("crPosD").hidden = !v;
     if (v) crChip($("crPosD"), t.pct, crNf1.format(Math.abs(t.pct)) + " %", "нереализованный результат", 0.05);
     box = $("crPosK"); box.textContent = "";
-    crKv(box, "На адресе", crTzBtc(t.qty));
+    crKv(box, crTzKey(t) ? "На счете" : "На адресе", crTzBtc(t.qty));
     if (ok) {
       crKv(box, "Сверка с Revolut X", "сходится", " cr-up");
       if (Number(t.gap) > 0) crKv(box, "Комиссия вывода", crTzBtc(t.gap));
@@ -3808,7 +3810,7 @@ button.txd-row:active { background: var(--chip); }
       fill.style.width = Math.max(1.5, Math.min(100, (Number(d.share) || 0) * 100)).toFixed(1) + "%"; bar.appendChild(fill); shr.appendChild(bar); r.appendChild(shr);
       box.appendChild(r);
     });
-    $("crTzMoves").hidden = false; $("crTzN").textContent = moves.length ? String(moves.length) : "";
+    $("crTzMoves").hidden = false; $("crTzMT").textContent = crTzKey(t) ? "Движения по счету" : "Движения по адресу"; $("crTzN").textContent = moves.length ? String(moves.length) : "";
     box = $("crTzRows"); box.textContent = "";
     if (!moves.length) box.appendChild(node("div", "cr-none", "движений нет"));
     moves.forEach(function (x) {
@@ -3832,7 +3834,7 @@ button.txd-row:active { background: var(--chip); }
     }).then(function (j) {
       if (gen !== cr.gen || tg !== cr.tzGen) return;
       if (!(j && typeof j === "object" && typeof j.connected === "boolean")) cr.tzSt = "нет данных";
-      else if (j.set && j.chain === false && cr.tz && cr.tz.chain === true && cr.tz.addr === j.addr && (cr.tz.addrs || 1) === (j.addrs || 1)) cr.tzSt = "не обновлено";
+      else if (j.set && j.chain === false && cr.tz && cr.tz.chain === true && cr.tz.addr === j.addr && crTzKey(cr.tz) === crTzKey(j) && (crTzKey(j) || (cr.tz.addrs || 1) === (j.addrs || 1))) cr.tzSt = "не обновлено";
       else { cr.tz = j; cr.tzAt = j.set && j.chain === false ? 0 : Date.now(); if (!j.set) cr.tzEdit = false; }
     }, function (e) {
       if (gen !== cr.gen || crDenied(e, gen) || tg !== cr.tzGen) return;
@@ -3858,7 +3860,7 @@ button.txd-row:active { background: var(--chip); }
       if (gen !== cr.gen) return;
       cr.sending = false;
       if (crDenied(e, gen)) return;
-      cr.tzErr = e && e.code === "bad" ? "Адрес не подходит" : explain(e); crRender();
+      cr.tzErr = e && e.code === "bad" ? (/^[a-z]pub/i.test(v) ? "Ключ не подходит" : "Адрес не подходит") : explain(e); crRender();
       if (cr.src !== "trezor") crGo();
     });
   }
