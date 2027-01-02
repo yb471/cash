@@ -930,7 +930,7 @@ button.txd-row:active { background: var(--chip); }
   <section id="cryptoPage" aria-label="Crypto"> <!-- его слова 25.12.2026; 222 — подключение Revolut X, 224 — раздел результата, 225 — отчет: «Обзор / Позиции / Сделки» -->
     <div class="cr-top"><div class="cr-brand">Crypto</div><button class="cr-icon" id="crRefresh" type="button" aria-label="Обновить" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
     <div class="cr-filters">
-      <button class="cr-pill" id="crWhoBtn" type="button"><span id="crWho">Ярослав</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="cr-pill" id="crWhoBtn" type="button"><span id="crWho">YB</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <button class="cr-pill" id="crSrcBtn" type="button"><span id="crSrc">Revolut X</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
     <div class="cr-seg cr-tabs" id="crTabs" hidden><button type="button" data-tab="overview">Обзор</button><button type="button" data-tab="pos">Позиции</button><button type="button" data-tab="deals">Операции</button></div>
@@ -1255,8 +1255,8 @@ button.txd-row:active { background: var(--chip); }
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "246"; // совпадает с номером кэша в sw.js — видно в меню «…»
-  var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
+  var APP_VERSION = "247"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var TEMPLATES = ["Чаевые", "Дал AB", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
   var el = { today: $("today"), setup: $("setup"), tokenInput: $("tokenInput"), setupMsg: $("setupMsg"), btnToken: $("btnToken"), more: $("more"), btnMore: $("btnMore"),
@@ -1320,7 +1320,7 @@ button.txd-row:active { background: var(--chip); }
   function soloMode() { return ls("cash_who") === "nastia"; }
   function applyWho() {
     var solo = soloMode(); document.body.classList.toggle("solo", solo);
-    SECTIONS.cash = solo ? "Cash Nastia" : "Cash YB";
+    SECTIONS.cash = solo ? "Cash AB" : "Cash YB";
     if (solo && document.querySelector(".tab.on").getAttribute("data-tab") !== "cash") showTab("cash");
     else if (document.querySelector(".tab.on").getAttribute("data-tab") === "cash") $("section").textContent = SECTIONS.cash;
     renderTpl();
@@ -1471,7 +1471,7 @@ button.txd-row:active { background: var(--chip); }
     var cur = el.comment.value.trim();
     el.btnClear.hidden = !el.comment.value;
     TEMPLATES.forEach(function (t) {
-      if (t === "Дал Насте" && soloMode()) return; // у Насти этого шаблона нет
+      if (t === "Дал AB" && soloMode()) return; // у Насти этого шаблона нет
       var b = document.createElement("button"); b.type = "button"; b.textContent = t; b.className = cur === t ? "on" : "";
       b.addEventListener("click", function () { el.comment.value = cur === t ? "" : t; cur = el.comment.value; renderTpl(); });
       el.tpl.appendChild(b);
@@ -3713,7 +3713,7 @@ button.txd-row:active { background: var(--chip); }
   }
   function crRender() {
     var me = cr.who === "me", on = cr.connected || (cr.busy && cr.srv), con = me && !on, p = me && on && cr.pnl && cr.pnl.rep && cr.pnl.rep.sum ? cr.pnl : null; // srv: сервер уже ответил «подключено», расчет еще идет — формы подключения нет
-    $("crWho").textContent = me ? "Ярослав" : "Настя";
+    $("crWho").textContent = me ? "YB" : "AB";
     $("crSrc").textContent = cr.src === "trezor" ? "Trezor" : cr.src === "revx" ? "Revolut X" : "Все места";
     $("crTzCon").hidden = true; $("crTzMoves").hidden = true; $("crPosT").textContent = "Стоимость позиций"; $("crPosHT").textContent = "Позиции";
     if (me && cr.src === "trezor") return crTzRender();
@@ -4076,7 +4076,7 @@ button.txd-row:active { background: var(--chip); }
   $("crPickClose").addEventListener("click", crPickClose);
   $("crPickBack").addEventListener("click", crPickClose);
   $("crWhoBtn").addEventListener("click", function () {
-    crPickOpen("Кто", [{ v: "me", t: "Ярослав" }, { v: "nastia", t: "Настя" }], cr.who, function (v) { cr.who = v; crRender(); if (v === "me") crGo(); });
+    crPickOpen("Кто", [{ v: "me", t: "YB" }, { v: "nastia", t: "AB" }], cr.who, function (v) { cr.who = v; crRender(); if (v === "me") crGo(); });
   });
   $("crSrcBtn").addEventListener("click", function () { crPickOpen("Место", [{ v: "all", t: "Все места" }, { v: "revx", t: "Revolut X" }, { v: "trezor", t: "Trezor" }], cr.src, function (v) { cr.src = v; cr.tzEdit = false; cr.tzErr = ""; $("crTzAddr").value = ""; crSave(); crRender(); crGo(); }); });
   // ---------- Debts (его слова 26.12.2026) ----------
@@ -4390,7 +4390,7 @@ button.txd-row:active { background: var(--chip); }
   // Liquidity: счета и наличные сейчас, итог в EUR по курсу ЕЦБ.
   var DB_ICON = { cash: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>',
     bank: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5"/><path d="M4 20h16"/><path d="M6 11v6M10 11v6M14 11v6M18 11v6"/></svg>' };
-  var DB_NAME = { exp: "Expenses", plan: "Plan", liq: "Liquidity" }, DB_WHO = [["family", "Family Total"], ["me", "Yaroslav Burda"], ["nastia", "Anastasiia Burda"]];
+  var DB_NAME = { exp: "Expenses", plan: "Plan", liq: "Liquidity" }, DB_WHO = [["family", "Family Total"], ["me", "YB"], ["nastia", "AB"]];
   var dbNow = new Date();
   var db = { sec: "exp", who: "family", sheet: $("dbSheet"), perSheet: $("dbPerSheet"), editSheet: $("dbEditSheet"), card: $("dbCard"), st: $("dbStatus"),
     per: { y: dbNow.getFullYear() }, sp: ls("cash_spend"), spBusy: null, pl: ls("cash_plan"), plYear: null, plBusy: null, edit: null, stale: false };
