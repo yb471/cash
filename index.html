@@ -748,6 +748,7 @@ button.txd-row:active { background: var(--chip); }
 .recent-list button { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; font-size: calc(14 * var(--u)); align-items: start; border: 0; background: transparent; padding: 6px 4px; border-radius: 8px; text-align: left; } /* дата, категория и комментарий, сумма в конце (его слово 27.10.2026) */
 .recent-list button:active { background: var(--chip); }
 .recent-list button.editing { background: var(--chip); }
+.recent-list button.ro, .recent-list button.ro:active { background: transparent; cursor: default; } /* запись второго участника: касание ничего не делает */
 .recent-list button.new { animation: rowin 1.2s ease-out; } /* новая запись подсвечивается на секунду */
 @keyframes rowin { from { background: var(--chip); } to { background: transparent; } }
 .recent-list button.queued { opacity: .75; }
@@ -1254,7 +1255,7 @@ button.txd-row:active { background: var(--chip); }
 (function () {
   "use strict";
   var FN = "https://pjuwipjyxzxlmhebzdct.supabase.co/functions/v1/cash";
-  var APP_VERSION = "244"; // совпадает с номером кэша в sw.js — видно в меню «…»
+  var APP_VERSION = "245"; // совпадает с номером кэша в sw.js — видно в меню «…»
   var TEMPLATES = ["Чаевые", "Дал Насте", "Pfand", "Парковка"]; // шаблоны комментария под полем (его слово 27.10.2026; 02.11.2026 — без «Взял у Family Cash», плюс Pfand и Парковка): касание подставляет текст
   var CURS = ["EUR", "USD"], SYM = { EUR: "€", USD: "$" };
   var $ = function (id) { return document.getElementById(id); };
@@ -1457,10 +1458,11 @@ button.txd-row:active { background: var(--chip); }
       var li = document.createElement("li"), b = document.createElement("button"), n = Number(r.amount);
       b.type = "button"; b.className = (state.edit && state.edit.id === r.id ? "editing" : "") + (fl && fl.dbId === r.id ? " new" : "");
       var d = document.createElement("span"); d.className = "d"; d.textContent = dmy(r.booking_date);
-      var c = twoLines((r.category || "Без категории") + (r.subcategory ? " · " + r.subcategory : cashSubs(r.category).length ? " · уточнить" : ""), r.counterparty);
+      var who = r.by === "nastia" ? "Настя" : r.by === "me" ? "Ярослав" : ""; // 245: перевод наличных друг другу, внесенный вторым, — виден, но не правится (его слово 02.01.2027)
+      var c = twoLines((r.category || "Без категории") + (r.subcategory ? " · " + r.subcategory : cashSubs(r.category).length ? " · уточнить" : ""), who ? who + (r.counterparty ? " · " + r.counterparty : "") : r.counterparty);
       var a = document.createElement("span"); a.className = "a " + (n < 0 ? "minus" : "plus"); a.textContent = money(n, r.currency);
       b.appendChild(d); b.appendChild(c); b.appendChild(a);
-      b.addEventListener("click", function () { editStart(r); });
+      if (who) b.className += " ro"; else b.addEventListener("click", function () { editStart(r); });
       li.appendChild(b); el.recentList.appendChild(li);
     });
   }
